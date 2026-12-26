@@ -16,3 +16,8 @@
 
 - A branch selects the first-parent through road. Keep exits available, distinguish unmerged endpoints, and count records only for full through runs.
 - Check offline generation, tag and commit signs, branch comparisons, whole-graph position, reconvergence, and return from an unfinished exit. Do not publish generated personal courses.
+
+## Public GitHub URL import
+
+- Load public metadata only on submission. Keep cancellation, failed imports, partial history and offline recovery testable.
+- Verify default branch detection, pinned pagination, tag and branch linking, countdown, lane controls and return to the bundled course. No changes to Track CLI or release state.

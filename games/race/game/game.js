@@ -384,7 +384,13 @@ $("skip").onclick = () => reset(true);
 $("next").onclick = () =>
   window.historyRide?.active ? window.historyRide.next() : enter("race");
 window.addEventListener("keydown", (e) => {
-  if ($("details").open || e.target?.tagName === "SELECT") return;
+  if (
+    $("details").open ||
+    ["SELECT", "INPUT"].includes(e.target?.tagName) ||
+    e.target?.closest?.("#githubForm") ||
+    $("importButton").disabled
+  )
+    return;
   if (e.key.startsWith("Arrow")) e.preventDefault();
   if (e.repeat) return;
   if (e.key === "f") {
@@ -426,7 +432,12 @@ window.advanceTime = (ms) => {
 };
 let prev = performance.now();
 function frame(t) {
-  if (!document.hidden && !$("details").open)
+  if (
+    !document.hidden &&
+    !$("details").open &&
+    !$("importButton").disabled &&
+    document.activeElement !== $("repoUrl")
+  )
     window.advanceTime(Math.max(0, Math.min(t - prev, 100)));
   prev = t;
   requestAnimationFrame(frame);

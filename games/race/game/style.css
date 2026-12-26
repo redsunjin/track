@@ -731,3 +731,93 @@ dialog td button {
   color: #ffdc81;
   border-color: #a6874a;
 }
+#githubBox {
+  margin: 0 0 10px;
+}
+#githubForm {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  background: #141b31;
+  border: 1px solid #435073;
+  border-radius: 6px;
+  padding: 6px;
+}
+#githubForm:focus-within {
+  border-color: var(--mint);
+}
+#githubForm label {
+  padding: 0 6px;
+  font-size: 14px;
+  font-weight: 800;
+}
+#repoUrl {
+  flex: 1;
+  min-width: 0;
+  background: #090e1f;
+  color: #eff2ff;
+  border: 1px solid #303b5c;
+  border-radius: 4px;
+  font: 15px monospace;
+  padding: 10px;
+}
+#repoUrl::placeholder {
+  color: #94a4c6;
+}
+#githubForm button {
+  padding: 10px 16px;
+  font-size: 14px;
+}
+#importButton {
+  background: var(--mint);
+  color: #0b1c25;
+}
+#importButton:disabled {
+  opacity: 0.55;
+}
+#loadStatus {
+  margin: 5px 3px 0;
+  color: #b4c5df;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+#loadStatus.problem {
+  color: #ffbd77;
+}
+#source {
+  overflow-wrap: anywhere;
+  text-align: right;
+  min-width: 0;
+}
+#routes select {
+  max-width: 32vw;
+}
+#sign {
+  pointer-events: none;
+}
+@media (max-width: 600px) {
+  #githubForm {
+    gap: 4px;
+    padding: 4px;
+    flex-wrap: wrap;
+  }
+  #githubForm label {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+  }
+  #repoUrl {
+    padding: 8px;
+    font-size: 13px;
+  }
+  #githubForm button {
+    padding: 9px 8px;
+    font-size: 12px;
+  }
+  #loadStatus {
+    font-size: 11px;
+  }
+  #routes select {
+    max-width: 29vw;
+  }
+}
