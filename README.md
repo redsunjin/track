@@ -6,6 +6,18 @@ Its primary job is to help Claude Code, Codex, Gemini CLI, and similar coding ag
 
 The race-track metaphor is the UI language, not the product boundary.
 
+## Merge Run · Learn Git behind the wheel
+
+[![Play Merge Run in your browser. A car follows a branch exit and rejoins the main road.](games/media/merge-run.gif)](https://redsunjin.github.io/track/)
+
+**[Play now](https://redsunjin.github.io/track/)** · [Watch the 32-second run with retro sound](games/media/merge-run.mp4) · [한국어 가이드](games/race/RUN.md)
+
+What does a merge look like from the driver's seat? Take a branch exit, pass commit signs, and brake where two histories meet. Watch your dot move along the Git graph as you drive.
+
+처음이라면 **출구 연습**을 누른 뒤 → 키로 오른쪽 길에 들어가세요. ← → 키로 차선을 바꾸고 병합 지점에서 ↓ 키로 제동하세요.
+
+**Drive your own repo.** Paste a public GitHub URL and select **코스 생성 · 출발**. The game reads commit history without changing your repository. No install or sign-in required.
+
 ## Why it matters
 
 During AI-assisted development, plans, TODOs, logs, and milestone notes usually drift apart.
