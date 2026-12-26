@@ -821,3 +821,41 @@ dialog td button {
     max-width: 29vw;
   }
 }
+
+#audioControls:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+#sound {
+  font-size: 13px;
+  padding: 8px 10px;
+  background: transparent;
+  color: var(--dim);
+}
+#sound[aria-pressed="true"] {
+  color: var(--mint);
+  border-color: #368c83;
+}
+#volume {
+  width: 82px;
+  accent-color: var(--mint);
+  cursor: pointer;
+}
+@media (max-width: 700px) {
+  header {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tools {
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  #volume {
+    width: 58px;
+  }
+  #sound {
+    font-size: 11px;
+    padding: 6px;
+  }
+}

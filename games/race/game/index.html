@@ -8,6 +8,19 @@
     <header>
       <strong><i>///</i> TRACK <em>MERGE RUN</em></strong>
       <div class="tools">
+        <div id="audioControls">
+          <button id="sound" aria-label="게임 소리" aria-pressed="true">
+            소리 켜짐
+          </button>
+          <input
+            id="volume"
+            type="range"
+            min="0"
+            max="100"
+            value="32"
+            aria-label="효과음 음량"
+          />
+        </div>
         <button id="skip">연습 건너뛰기</button
         ><button id="reset" aria-label="처음부터 다시 시작">↻ 다시 시작</button>
       </div>
@@ -109,6 +122,7 @@
       ><span id="notice">모의 저장소 · 실제 Git은 변경되지 않습니다</span>
     </footer>
   </main>
+  <script src="sound.js"></script>
   <script src="scene.js"></script>
   <script src="game.js"></script>
   <script src="course-data.js"></script>
