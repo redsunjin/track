@@ -1,4 +1,4 @@
-const catalog = prepareMap(window.trackCourse).stats;
+let catalog = prepareMap(window.trackCourse).stats;
 const picker = $("branch");
 catalog.forEach((b, i) => picker.add(new Option(b.name, i)));
 picker.onchange = () => {
@@ -40,7 +40,7 @@ $("compare").onclick = () => {
     row.insertCell().textContent = b.mergeCount;
     let best;
     try {
-      best = localStorage.getItem("track:time:" + b.id);
+      best = localStorage.getItem(courseKey(window.trackCourse, b));
     } catch {}
     row.insertCell().textContent = best ? best + "s" : "—";
   });
@@ -51,22 +51,21 @@ $("compare").onclick = () => {
   );
 };
 $("personal").onclick = () => {
-  const body = details("내 저장소로 달리기");
+  const body = details("GitHub 코스로 달리기");
   append(
     body,
     "p",
-    "Track 소스가 있는 폴더에서 아래 명령을 실행하세요. 경로와 기준 브랜치를 본인 저장소에 맞게 바꾸세요.",
-  );
-  append(
-    body,
-    "pre",
-    'node games/course.mjs --repo "/path/to/repo" --base main --out "../my-ride.html"',
+    "공개 저장소 주소 또는 owner/repo를 입력하고 Enter를 누르세요. 로그인 없이 브라우저가 GitHub에서 직접 읽습니다. 생성 후 3초 동안 정지 버튼으로 출발을 미룰 수 있습니다.",
   );
   append(
     body,
     "p",
-    "생성된 HTML을 열면 로컬 브랜치와 이미 가져온 원격 브랜치를 선택할 수 있습니다. 저장소 이름, 브랜치, 태그, 커밋 제목이 포함되므로 개인 코스 파일은 공유 전에 확인하세요.",
+    "기본 브랜치 최근 최대 300개, 브랜치와 태그 각 100개, 연결을 위한 추가 브랜치 최대 3개에서 각 100개 커밋을 조회합니다. 시작점과 연결된 구간만 사용합니다. 제동 구간은 병합 지점입니다.",
+  );
+  append(
+    body,
+    "p",
+    "비공개 저장소는 주소로 열 수 없습니다. 로컬 코스 생성 기능은 기존대로 사용할 수 있습니다.",
   );
 };
-
 $("jump").onclick = () => window.historyRide.jump();

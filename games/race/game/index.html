@@ -16,6 +16,27 @@
       <button id="history">실제 Git 코스</button
       ><button id="practice">분기 연습</button><span id="source"></span>
     </div>
+    <div id="githubBox">
+      <form id="githubForm">
+        <label for="repoUrl">GitHub</label>
+        <input
+          type="text"
+          inputmode="url"
+          autocomplete="off"
+          spellcheck="false"
+          autocapitalize="none"
+          id="repoUrl"
+          aria-label="공개 GitHub 저장소 주소"
+          placeholder="https://github.com/owner/repo"
+          required
+        />
+        <button type="submit" id="importButton">코스 생성 · 출발</button>
+        <button type="button" id="cancelLoad" hidden>취소</button>
+      </form>
+      <div id="loadStatus" role="status" aria-live="polite">
+        공개 저장소 주소를 붙여 넣으세요. 코스가 준비되면 3초 뒤 출발합니다.
+      </div>
+    </div>
     <div id="routes">
       <label
         >본선
@@ -23,7 +44,8 @@
       ></label>
       <button id="jump" hidden>출구 연습</button
       ><button id="compare">코스 비교</button
-      ><button id="personal">내 저장소</button>
+      ><button id="personal">도움말</button
+      ><button id="offline" hidden>기본 코스</button>
     </div>
     <dialog id="details">
       <form method="dialog"><button>닫기</button></form>
@@ -93,4 +115,6 @@
   <script src="routes.js"></script>
   <script src="history.js"></script>
   <script src="menu.js"></script>
+  <script src="github.js"></script>
+  <script src="importer.js"></script>
 </html>

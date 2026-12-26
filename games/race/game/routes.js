@@ -114,3 +114,9 @@ function drawMap(map, road, r) {
     byId.size +
     "개";
 }
+
+function courseKey(course, branch) {
+  return course.source === "github"
+    ? "track:github:" + branch.road[0] + ":" + branch.id
+    : "track:time:" + branch.id;
+}

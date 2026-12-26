@@ -6,7 +6,7 @@ function makeHistoryRide(course, index = 0) {
     road = branch.road;
   const through = new Map(road.map((id, i) => [id, road[i + 1]]));
   const root = road[0];
-  const key = "track:time:" + branch.id;
+  const key = courseKey(course, branch);
   const best = () => {
     try {
       return localStorage.getItem(key);
@@ -145,6 +145,10 @@ function makeHistoryRide(course, index = 0) {
   }
   function tick(dt) {
     if (r.paused || !["junction", "gate"].includes(r.phase)) return;
+    if (r.countdown > 0) {
+      r.countdown = Math.max(0, r.countdown - dt);
+      return;
+    }
     r.x += Math.sign(r.lane - r.x) * Math.min(Math.abs(r.lane - r.x), dt * 5);
     r.brake = Math.max(0, r.brake - dt);
     if (r.phase === "junction") {
@@ -265,7 +269,9 @@ function makeHistoryRide(course, index = 0) {
             " · " +
             (r.merge
               ? n.parents.length + "개 부모 병합"
-              : n.files + "개 파일 변경");
+              : n.files === null
+                ? "GitHub 커밋"
+                : n.files + "개 파일 변경");
     $("parts").innerHTML =
       "<span>분기 " + forks + "</span><span>병합 " + merges + "</span>";
     $("terminal").textContent = "COMMIT";
@@ -370,7 +376,9 @@ function makeHistoryRide(course, index = 0) {
     const near = r.progress > 0.77;
     let cue = "",
       guide = "";
-    if (r.phase === "pitStop") cue = "PIT · 미병합";
+    if (r.countdown > 0 && !r.paused)
+      cue = "출발까지 " + Math.ceil(r.countdown) + "초";
+    else if (r.phase === "pitStop") cue = "PIT · 미병합";
     else if (r.paused) cue = "일시 정지";
     else if (fork)
       cue =
@@ -413,6 +421,11 @@ function makeHistoryRide(course, index = 0) {
     );
   }
   return {
+    launch() {
+      next();
+      r.countdown = 3;
+      paintRide();
+    },
     active: false,
     ref: branch.name,
     jump,
@@ -439,6 +452,7 @@ function makeHistoryRide(course, index = 0) {
 window.historyRide = makeHistoryRide(window.trackCourse);
 function selectRide(history) {
   window.historyRide.active = history;
+  $("githubBox").hidden = !history;
   $("strip").hidden = !history;
   $("atlas").hidden = $("routes").hidden = !history;
   if (!history) $("sign").hidden = true;
@@ -448,7 +462,9 @@ function selectRide(history) {
     ? (window.trackCourse.repo || "track") + " / " + window.historyRide.ref
     : "Git 튜토리얼";
   $("notice").textContent = history
-    ? "로컬 Git 기록 · 실제 저장소는 변경되지 않습니다"
+    ? window.trackCourse.source === "github"
+      ? "GitHub 공개 이력 · 읽기 전용"
+      : "로컬 Git 기록 · 실제 저장소는 변경되지 않습니다"
     : "모의 저장소 · 실제 Git은 변경되지 않습니다";
   $("keys").textContent = history
     ? "← → 차선 이동 · ↓ 제동 · Enter 출발 / 정지"
