@@ -21,3 +21,8 @@
 
 - Load public metadata only on submission. Keep cancellation, failed imports, partial history and offline recovery testable.
 - Verify default branch detection, pinned pagination, tag and branch linking, countdown, lane controls and return to the bundled course. No changes to Track CLI or release state.
+
+## Retro sound effects
+
+- Verify that user input unlocks the audio context, that unsupported browsers can still play, and that mute and volume survive a reload.
+- Measure browser output during driving, braking, pause and mute. Check countdown, lane, gate, fork, merge and finish cues in the two game modes.

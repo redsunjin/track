@@ -86,6 +86,10 @@ function reset(skip = false) {
   enter(skip ? "fork" : "learnRight");
 }
 function enter(phase) {
+  if (phase === "fork") window.arcade?.cue("fork");
+  if (phase === "ready") window.arcade?.cue("merge");
+  if (phase === "race") window.arcade?.cue("start");
+  if (phase === "finish") window.arcade?.cue("finish");
   s.phase = phase;
   s.progress = 0;
   s.waiting = false;
@@ -226,6 +230,7 @@ function act(dir) {
   if (window.historyRide?.active) return window.historyRide.act(dir);
   const p = s.phase;
   if (p === "ready" || p === "finish") return;
+  window.arcade?.cue(dir === 0 ? "brake" : "lane");
   if (dir === 0) {
     if (p === "learnBrake") {
       enter("fork");
@@ -261,6 +266,7 @@ function switchRoad() {
   enter("pit");
 }
 function save() {
+  window.arcade?.cue("pass");
   const f = s.head === "feature",
     id = f ? "C" : "B";
   s.parents[id] = [s.refs[s.head]];
@@ -292,6 +298,7 @@ function tick(dt) {
     if (s.distance >= (s.gate + 1) * 2.6) {
       const aligned = Math.abs(s.x - lanes[s.gate]) < 0.24;
       const ok = aligned && (!needsBrake() || s.brake > 0);
+      window.arcade?.cue(ok ? "pass" : "miss");
       if (ok) s.hits++;
       else s.penalty += 2;
       s.flash = ok ? "통과!" : aligned ? "제동 필요 +2초" : "차선 이탈 +2초";
@@ -387,7 +394,7 @@ window.addEventListener("keydown", (e) => {
   if (
     $("details").open ||
     ["SELECT", "INPUT"].includes(e.target?.tagName) ||
-    e.target?.closest?.("#githubForm") ||
+    e.target?.closest?.("#githubForm, #audioControls") ||
     $("importButton").disabled
   )
     return;
@@ -429,6 +436,7 @@ window.advanceTime = (ms) => {
     ms -= 16;
   }
   render();
+  window.arcade?.drive(s);
 };
 let prev = performance.now();
 function frame(t) {
@@ -439,6 +447,7 @@ function frame(t) {
     document.activeElement !== $("repoUrl")
   )
     window.advanceTime(Math.max(0, Math.min(t - prev, 100)));
+  else window.arcade?.drive(null);
   prev = t;
   requestAnimationFrame(frame);
 }

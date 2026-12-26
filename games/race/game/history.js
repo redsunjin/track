@@ -82,6 +82,7 @@ function makeHistoryRide(course, index = 0) {
     proceed();
   }
   function finish() {
+    window.arcade?.cue("finish");
     r.phase = "finish";
     const elapsed = (r.time + r.penalty).toFixed(2);
     if (!r.detour && (!best() || Number(best()) > Number(elapsed))) {
@@ -105,6 +106,7 @@ function makeHistoryRide(course, index = 0) {
     }
     r.choices = [straight, ...exits];
     r.page = 0;
+    window.arcade?.cue("fork");
     r.phase = "junction";
     r.progress = 0;
     r.lane = 0;
@@ -112,10 +114,11 @@ function makeHistoryRide(course, index = 0) {
     r.ttl = 0;
     panel();
   }
-  function next() {
+  function next(countdown = false) {
     if (r.phase === "start" || r.phase === "finish") {
       start();
       aim(root);
+      window.arcade?.cue(countdown ? "tick" : "start");
       return;
     }
     if (r.phase === "pitStop") {
@@ -139,6 +142,7 @@ function makeHistoryRide(course, index = 0) {
   }
   function act(dir) {
     if (r.paused || !["junction", "gate"].includes(r.phase)) return;
+    window.arcade?.cue(dir === 0 ? "brake" : "lane");
     if (dir === 0) r.brake = 0.85;
     else r.lane = Math.max(-1, Math.min(1, r.lane + dir));
     paintRide();
@@ -146,7 +150,10 @@ function makeHistoryRide(course, index = 0) {
   function tick(dt) {
     if (r.paused || !["junction", "gate"].includes(r.phase)) return;
     if (r.countdown > 0) {
+      const before = Math.ceil(r.countdown);
       r.countdown = Math.max(0, r.countdown - dt);
+      if (before !== Math.ceil(r.countdown))
+        window.arcade?.cue(r.countdown ? "tick" : "start");
       return;
     }
     r.x += Math.sign(r.lane - r.x) * Math.min(Math.abs(r.lane - r.x), dt * 5);
@@ -176,6 +183,7 @@ function makeHistoryRide(course, index = 0) {
     if (r.progress < 1) return;
     const aligned = Math.abs(r.x - r.target) < 0.25;
     const hit = aligned && (!r.slow || r.brake > 0);
+    window.arcade?.cue(hit ? (r.merge ? "merge" : "pass") : "miss");
     if (hit) r.hits++;
     else r.penalty += 2;
     r.flash = hit ? "통과!" : aligned ? "제동 필요 +2초" : "차선 이탈 +2초";
@@ -422,7 +430,7 @@ function makeHistoryRide(course, index = 0) {
   }
   return {
     launch() {
-      next();
+      next(true);
       r.countdown = 3;
       paintRide();
     },
@@ -446,6 +454,7 @@ function makeHistoryRide(course, index = 0) {
         ms -= 16;
       }
       paintRide();
+      window.arcade?.drive(r);
     },
   };
 }
