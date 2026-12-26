@@ -50,3 +50,7 @@ git diff --check
 - release owner makes an explicit publish/no-publish decision
 - if approved, `TRK-058 Public Release Execution` becomes active
 - if not approved, remaining user-acceptance gaps are recorded as the next active slice
+
+## Independent experiment
+
+[Merge Run](games/race/RUN.md) is playable locally. It does not change the active TRK-062 release decision.

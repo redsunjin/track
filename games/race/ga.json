@@ -1,0 +1,45 @@
+{
+  "license": {
+    "code": "UNLICENSED",
+    "file": "LICENSE"
+  },
+  "id": "course",
+  "title": "Track • Merge Run",
+  "version": "0.4.0",
+  "genre": "racing",
+  "entry": "game/index.html",
+  "platforms": [
+    "desktop",
+    "phone"
+  ],
+  "knowledgeGoal": "Git 브랜치와 병합 방향 이해",
+  "play": {
+    "mode": "finite",
+    "steps": [
+      {
+        "click": "#practice",
+        "expect": "→ 키를 눌러 오른쪽으로 이동하세요"
+      },
+      {
+        "click": "#right",
+        "expect": "← 키로 가운데 차선으로 돌아오세요"
+      },
+      {
+        "click": "#left",
+        "expect": "↓ 키로 노란 정지선에서 멈추세요"
+      },
+      {
+        "click": "#brake",
+        "expect": "어느 도로부터 달려 볼까요?"
+      },
+      {
+        "click": "#reset",
+        "expect": "→ 키를 눌러 오른쪽으로 이동하세요"
+      },
+      {
+        "click": "#history",
+        "expect": "실제 코스 출발 ↵"
+      }
+    ]
+  }
+}

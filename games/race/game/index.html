@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Track • Merge Run</title>
+  <link rel="stylesheet" href="style.css" />
+  <main>
+    <header>
+      <strong><i>///</i> TRACK <em>MERGE RUN</em></strong>
+      <div class="tools">
+        <button id="skip">연습 건너뛰기</button
+        ><button id="reset" aria-label="처음부터 다시 시작">↻ 다시 시작</button>
+      </div>
+    </header>
+    <div class="modes">
+      <button id="history">실제 Git 코스</button
+      ><button id="practice">분기 연습</button><span id="source"></span>
+    </div>
+    <div id="routes">
+      <label
+        >본선
+        <select id="branch" aria-label="본선 브랜치"></select
+      ></label>
+      <button id="jump" hidden>출구 연습</button
+      ><button id="compare">코스 비교</button
+      ><button id="personal">내 저장소</button>
+    </div>
+    <dialog id="details">
+      <form method="dialog"><button>닫기</button></form>
+      <h2 id="detailTitle"></h2>
+      <div id="detailBody"></div>
+    </dialog>
+    <section>
+      <div class="view">
+        <canvas
+          width="480"
+          height="270"
+          aria-label="노을이 지는 해안도로 레이싱 코스"
+        ></canvas>
+        <div class="hud"><span id="mode"></span><span id="timer"></span></div>
+        <div id="banner"></div>
+        <div id="sign" hidden>
+          <small id="badge"></small><strong id="message"></strong>
+        </div>
+        <div id="strip" aria-label="커밋 진행 상황"></div>
+      </div>
+      <aside>
+        <div class="cap">GIT GRAPH <span id="head"></span></div>
+        <svg
+          viewBox="0 0 288 118"
+          id="graph"
+          aria-label="왼쪽에서 오른쪽으로 읽는 커밋 그래프"
+        ></svg>
+        <div id="parts"></div>
+        <div class="console">
+          <small id="terminal">TERMINAL</small>
+          <pre id="log"></pre>
+        </div>
+      </aside>
+    </section>
+    <article>
+      <div aria-live="polite">
+        <small id="step"></small>
+        <h1 id="title"></h1>
+        <div id="hint"></div>
+      </div>
+      <nav>
+        <button id="left">← 왼쪽</button><button id="brake">↓ 제동</button
+        ><button id="right">오른쪽 →</button><button id="next" hidden></button>
+      </nav>
+    </article>
+    <div id="atlas">
+      <div class="cap">전체 Git 그래프 <span id="position"></span></div>
+      <svg
+        id="overview"
+        viewBox="0 0 1000 74"
+        preserveAspectRatio="none"
+        aria-label="전체 커밋 이력과 현재 위치"
+      ></svg>
+      <div class="legend">
+        🔴 현재 위치　 <b>━</b> 본선　 <em>━</em> 주행 기록　
+        <span>◆</span> 주요 지점
+      </div>
+    </div>
+    <footer>
+      <span id="keys">자동 가속 · ← → 한 칸씩 이동 · ↓ 제동 · F 전체 화면</span
+      ><span id="notice">모의 저장소 · 실제 Git은 변경되지 않습니다</span>
+    </footer>
+  </main>
+  <script src="scene.js"></script>
+  <script src="game.js"></script>
+  <script src="course-data.js"></script>
+  <script src="routes.js"></script>
+  <script src="history.js"></script>
+  <script src="menu.js"></script>
+</html>
