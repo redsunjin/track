@@ -859,3 +859,39 @@ dialog td button {
     padding: 6px;
   }
 }
+
+.strategyPath {
+  padding: 12px 12px 12px 38px;
+  background: #0c1224;
+  color: var(--mint);
+  font: 13px/1.65 monospace;
+  overflow-wrap: anywhere;
+}
+#detailBody > button {
+  margin: 6px 6px 6px 0;
+  padding: 10px 14px;
+}
+#detailBody > button:first-of-type {
+  background: var(--mint);
+  color: #07162a;
+}
+.lapTable {
+  margin-bottom: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.lapTable tr:nth-child(6) {
+  color: var(--mint);
+  font-weight: bold;
+  background: #102e38;
+}
+.lapTable td:not(:first-child) {
+  text-align: right;
+}
+@media (max-width: 600px) {
+  .modes {
+    flex-wrap: wrap;
+  }
+  #source {
+    flex-basis: 100%;
+  }
+}

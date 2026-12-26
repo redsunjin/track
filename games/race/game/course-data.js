@@ -1,6 +1,25 @@
 window.trackCourse = {
+  "repo": "track",
   "ref": "main",
-  "tip": "cb577e83c2e5d8661613020db00d9542e16e991b",
+  "tip": "076b8565483833ffc2e2066fdd42579b9f133cb8",
+  "branches": [
+    {
+      "name": "origin/docs/merge-run-preview",
+      "id": "02e9ca44b8047ceed09edbd200017e8edfe90bc0"
+    },
+    {
+      "name": "origin/feat/git-road-trip",
+      "id": "4b84b6ee300933bfe8c30463ef3b6b78665e36a0"
+    },
+    {
+      "name": "origin/feat/github-url-course",
+      "id": "0862615ae8675c6988c1851be4d5344c8e10027d"
+    },
+    {
+      "name": "origin/feat/retro-audio",
+      "id": "5865e0650ab901ba752cb91efd95c1afee982b36"
+    }
+  ],
   "nodes": [
     {
       "id": "901e43232c1fe6955777d78e8b4210e2356a201e",
@@ -319,6 +338,82 @@ window.trackCourse = {
       ],
       "subject": "Add Korean CLI localization MVP",
       "files": 24
+    },
+    {
+      "id": "333d7f6bd470aaa9633dd8fc239ad07d24df2a33",
+      "parents": [
+        "cb577e83c2e5d8661613020db00d9542e16e991b"
+      ],
+      "subject": "Add Merge Run driving tutorial and Git history racing engine",
+      "files": 17
+    },
+    {
+      "id": "4b84b6ee300933bfe8c30463ef3b6b78665e36a0",
+      "parents": [
+        "333d7f6bd470aaa9633dd8fc239ad07d24df2a33"
+      ],
+      "subject": "Drive local repositories with branch exits, course comparison and commit signs",
+      "files": 13
+    },
+    {
+      "id": "bfd858bd21b350bfd0511e277988a9b7b1a96c19",
+      "parents": [
+        "cb577e83c2e5d8661613020db00d9542e16e991b",
+        "4b84b6ee300933bfe8c30463ef3b6b78665e36a0"
+      ],
+      "subject": "Merge pull request #1 from redsunjin/feat/git-road-trip",
+      "files": null
+    },
+    {
+      "id": "0862615ae8675c6988c1851be4d5344c8e10027d",
+      "parents": [
+        "bfd858bd21b350bfd0511e277988a9b7b1a96c19"
+      ],
+      "subject": "Generate playable Merge Run courses from public GitHub URLs",
+      "files": 12
+    },
+    {
+      "id": "93b9eb48d3a795f7759b88d78625e2b43e1cad2b",
+      "parents": [
+        "bfd858bd21b350bfd0511e277988a9b7b1a96c19",
+        "0862615ae8675c6988c1851be4d5344c8e10027d"
+      ],
+      "subject": "Merge pull request #2 from redsunjin/feat/github-url-course",
+      "files": null
+    },
+    {
+      "id": "5865e0650ab901ba752cb91efd95c1afee982b36",
+      "parents": [
+        "93b9eb48d3a795f7759b88d78625e2b43e1cad2b"
+      ],
+      "subject": "Add interactive retro racing audio, persistent controls and sound regression tests",
+      "files": 8
+    },
+    {
+      "id": "e8cb792d93a783c2321e77f3f14c41dd55bf1fb5",
+      "parents": [
+        "93b9eb48d3a795f7759b88d78625e2b43e1cad2b",
+        "5865e0650ab901ba752cb91efd95c1afee982b36"
+      ],
+      "subject": "Merge pull request #3 from redsunjin/feat/retro-audio",
+      "files": null
+    },
+    {
+      "id": "02e9ca44b8047ceed09edbd200017e8edfe90bc0",
+      "parents": [
+        "e8cb792d93a783c2321e77f3f14c41dd55bf1fb5"
+      ],
+      "subject": "docs: showcase Merge Run with a playable banner and gameplay video",
+      "files": 3
+    },
+    {
+      "id": "076b8565483833ffc2e2066fdd42579b9f133cb8",
+      "parents": [
+        "e8cb792d93a783c2321e77f3f14c41dd55bf1fb5",
+        "02e9ca44b8047ceed09edbd200017e8edfe90bc0"
+      ],
+      "subject": "Merge pull request #4 from redsunjin/docs/merge-run-preview",
+      "files": null
     }
   ]
 };
