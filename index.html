@@ -1152,6 +1152,11 @@ dialog td button {
     } catch {}
     refresh();
   }
+  // Return steering to the road after pointer use. Tab users keep focus
+  // so that arrows continue to adjust the range and Space toggles sound.
+  for (const control of [button, slider]) {
+    control.addEventListener("pointerup", () => control.blur());
+  }
   button.onclick = () => {
     muted = !muted;
     if (!muted) enable();
@@ -1990,11 +1995,11 @@ requestAnimationFrame(frame);
   <script>window.trackCourse = {
   "repo": "track",
   "ref": "main",
-  "tip": "93b9eb48d3a795f7759b88d78625e2b43e1cad2b",
+  "tip": "e8cb792d93a783c2321e77f3f14c41dd55bf1fb5",
   "branches": [
     {
       "name": "main",
-      "id": "93b9eb48d3a795f7759b88d78625e2b43e1cad2b"
+      "id": "e8cb792d93a783c2321e77f3f14c41dd55bf1fb5"
     },
     {
       "name": "origin/feat/git-road-trip",
@@ -2005,8 +2010,12 @@ requestAnimationFrame(frame);
       "id": "0862615ae8675c6988c1851be4d5344c8e10027d"
     },
     {
+      "name": "origin/feat/retro-audio",
+      "id": "5865e0650ab901ba752cb91efd95c1afee982b36"
+    },
+    {
       "name": "origin/main",
-      "id": "93b9eb48d3a795f7759b88d78625e2b43e1cad2b"
+      "id": "e8cb792d93a783c2321e77f3f14c41dd55bf1fb5"
     }
   ],
   "nodes": [
@@ -2368,6 +2377,23 @@ requestAnimationFrame(frame);
         "0862615ae8675c6988c1851be4d5344c8e10027d"
       ],
       "subject": "Merge pull request #2 from redsunjin/feat/github-url-course",
+      "files": null
+    },
+    {
+      "id": "5865e0650ab901ba752cb91efd95c1afee982b36",
+      "parents": [
+        "93b9eb48d3a795f7759b88d78625e2b43e1cad2b"
+      ],
+      "subject": "Add interactive retro racing audio, persistent controls and sound regression tests",
+      "files": 8
+    },
+    {
+      "id": "e8cb792d93a783c2321e77f3f14c41dd55bf1fb5",
+      "parents": [
+        "93b9eb48d3a795f7759b88d78625e2b43e1cad2b",
+        "5865e0650ab901ba752cb91efd95c1afee982b36"
+      ],
+      "subject": "Merge pull request #3 from redsunjin/feat/retro-audio",
       "files": null
     }
   ]
