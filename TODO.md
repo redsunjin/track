@@ -361,3 +361,7 @@ Current TRK-062 focus: release-owner go/no-go remains pending after clean-projec
   - `get_pitwall_overview`
   - `get_pitwall_detail`
   - smoke path and test coverage
+
+## Side experiments
+
+- [Merge Run MVP](docs/worksheets/HW-038-merge-run.md) implemented as an optional local game. No release dependency.

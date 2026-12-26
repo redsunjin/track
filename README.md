@@ -284,3 +284,7 @@ The terminal map now renders a wrapped retro course board with sector markers an
 - Runtime requirements: [docs/runtime-feature-matrix.md](docs/runtime-feature-matrix.md)
 - Visual direction: [docs/visual-direction.md](docs/visual-direction.md)
 - State example: [examples/track-state.example.yaml](examples/track-state.example.yaml)
+
+## Optional Git racing tutorial
+
+Open [Merge Run](games/race/RUN.md) locally to practice branching, switching and merging before a night race. The standalone game uses simulated commits and ships separately from the CLI.
