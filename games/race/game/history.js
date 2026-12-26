@@ -1,25 +1,21 @@
-// Parent links are Git facts. Lanes and braking zones are game rules.
-function makeRoute(course) {
-  const byId = new Map(
-    course.nodes.map((node, i) => [
-      node.id,
-      { ...node, index: i, children: [] },
-    ]),
-  );
-  for (const node of byId.values())
-    for (const id of node.parents) byId.get(id).children.push(node.id);
-  const roots = [...byId.values()]
-    .filter((n) => !n.parents.length)
-    .map((n) => n.id);
-  return {
-    byId,
-    roots,
-    forks: [...byId.values()].filter((n) => n.children.length > 1).length,
-    merges: course.nodes.filter((n) => n.parents.length > 1).length,
+// All course metadata comes from a local snapshot. Never evaluate commit text.
+function makeHistoryRide(course, index = 0) {
+  const map = prepareMap(course);
+  const { byId, forks, merges, stats, labels } = map;
+  const branch = stats[index],
+    road = branch.road;
+  const through = new Map(road.map((id, i) => [id, road[i + 1]]));
+  const root = road[0];
+  const key = "track:time:" + branch.id;
+  const best = () => {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
   };
-}
-function makeHistoryRide(course) {
-  const { byId, roots, forks, merges } = makeRoute(course);
+  const nameOf = (id) =>
+    through.has(id) ? branch.name : labels.get(id) || "분기 " + id.slice(0, 7);
   const count = byId.size,
     short = (id) => id.slice(0, 7);
   const controls = ["left", "brake", "right"];
@@ -31,21 +27,23 @@ function makeHistoryRide(course) {
   );
   function strip() {
     const items = bars.slice();
-    for (const id of r.trail)
+    for (const id of [...r.trail, ...r.excursions.flat()])
       items[byId.get(id).index] = '<i class="passed"></i>';
     if (r.phase === "gate") items[current().index] = '<i class="now"></i>';
     $("strip").innerHTML = items.join("");
   }
   let r;
   const current = () => byId.get(r.id);
-  const choices = () => r.choices.slice(r.page * 2, r.page * 2 + 2);
+  const choices = () => [r.choices[0], r.choices[1 + r.page]];
   function start() {
     r = {
       phase: "start",
-      id: roots[0],
-      choices: roots,
+      id: root,
+      choices: [],
+      detour: false,
       page: 0,
       trail: [],
+      excursions: [],
       time: 0,
       penalty: 0,
       hits: 0,
@@ -71,9 +69,41 @@ function makeHistoryRide(course) {
     r.slow = r.merge || n.files >= 20;
     panel();
   }
-  function route(ids) {
-    if (ids.length === 1) return aim(ids[0]);
-    r.choices = ids;
+  const firstExit = road.find((id) =>
+    byId.get(id).children.some((child) => child !== through.get(id)),
+  );
+  function jump() {
+    if (!firstExit) return;
+    start();
+    r.id = firstExit;
+    r.trail = [firstExit];
+    r.detour = true;
+    r.practice = true;
+    proceed();
+  }
+  function finish() {
+    r.phase = "finish";
+    const elapsed = (r.time + r.penalty).toFixed(2);
+    if (!r.detour && (!best() || Number(best()) > Number(elapsed))) {
+      try {
+        localStorage.setItem(key, elapsed);
+      } catch {}
+    }
+    panel();
+  }
+  function proceed() {
+    const id = r.id,
+      children = current().children.slice();
+    const straight = through.has(id) ? through.get(id) : children[0];
+    const exits = children.filter((child) => child !== straight);
+    if (!exits.length) {
+      if (straight) return aim(straight);
+      if (id === branch.id) return finish();
+      r.phase = "pitStop";
+      panel();
+      return;
+    }
+    r.choices = [straight, ...exits];
     r.page = 0;
     r.phase = "junction";
     r.progress = 0;
@@ -85,12 +115,25 @@ function makeHistoryRide(course) {
   function next() {
     if (r.phase === "start" || r.phase === "finish") {
       start();
-      route(roots);
+      aim(root);
+      return;
+    }
+    if (r.phase === "pitStop") {
+      r.excursions.push(r.trail.slice(r.returnAt - 1));
+      r.trail.length = r.returnAt;
+      r.id = r.trail.at(-1);
+      r.lane = 0;
+      r.x = 0;
+      r.ttl = 0;
+      const nextId = through.get(r.id);
+      if (nextId) aim(nextId);
+      else finish();
       return;
     }
     if (r.phase === "junction" && r.choices.length > 2) {
-      r.page = (r.page + 1) % Math.ceil(r.choices.length / 2);
+      r.page = (r.page + 1) % (r.choices.length - 1);
       r.lane = 0;
+      r.progress = 0;
     } else r.paused = !r.paused;
     panel();
   }
@@ -101,16 +144,24 @@ function makeHistoryRide(course) {
     paintRide();
   }
   function tick(dt) {
-    if (r.paused || r.phase === "start" || r.phase === "finish") return;
+    if (r.paused || !["junction", "gate"].includes(r.phase)) return;
     r.x += Math.sign(r.lane - r.x) * Math.min(Math.abs(r.lane - r.x), dt * 5);
     r.brake = Math.max(0, r.brake - dt);
     if (r.phase === "junction") {
       if (r.progress < 1) {
-        r.progress = Math.min(1, r.progress + dt / 2.4);
+        r.progress = Math.min(1, r.progress + dt / 4);
         r.distance += dt;
       }
-      const select = choices()[r.lane === -1 ? 0 : 1];
-      if (r.progress === 1 && r.lane && r.x === r.lane && select) aim(select);
+      if (r.progress === 1 && r.x === r.lane) {
+        const exit = r.lane > 0;
+        if (exit && through.has(r.id)) {
+          r.returnAt = r.trail.length;
+          r.detour = true;
+        }
+        const selected = choices()[exit ? 1 : 0];
+        if (selected) aim(selected);
+        else finish();
+      }
       return;
     }
     r.time += dt;
@@ -126,18 +177,16 @@ function makeHistoryRide(course) {
     r.flash = hit ? "통과!" : aligned ? "제동 필요 +2초" : "차선 이탈 +2초";
     r.ttl = 0.55;
     r.trail.push(r.id);
-    const children = current().children;
-    if (!children.length) {
-      r.phase = "finish";
-      panel();
-    } else route(children);
+    r.passed = (r.passed || 0) + 1;
+    proceed();
   }
   function graph() {
     const node = current(),
       svg = $("graph");
     // Draw the actual parent and child edges, including the unchosen side of a merge.
     const incoming = node.parents,
-      outgoing = r.phase === "junction" ? choices() : node.children;
+      outgoing =
+        r.phase === "junction" ? choices().filter(Boolean) : node.children;
     let html = "";
     function dot(x, y, id, color) {
       html +=
@@ -192,9 +241,11 @@ function makeHistoryRide(course) {
       fork = r.phase === "junction",
       home = r.phase === "start",
       done = r.phase === "finish";
-    const show = home || done;
+    const pit = r.phase === "pitStop";
+    const show = home || done || pit;
     $("skip").hidden = true;
-    $("head").textContent = course.ref + " · " + short(course.tip);
+    $("jump").hidden = !firstExit || !show || pit;
+    $("head").textContent = branch.name + " · " + short(branch.id);
     $("mode").textContent = home
       ? "TRACK / " + count + " 커밋"
       : done
@@ -202,14 +253,14 @@ function makeHistoryRide(course) {
         : fork
           ? "분기 선택"
           : "GATE " +
-            (r.trail.length + 1) +
-            (forks || roots.length > 1 ? "" : " / " + count);
+            ((r.passed || 0) + 1) +
+            (r.detour ? "" : " / " + road.length);
     $("step").textContent = home
-      ? "TRACK  /  " + course.ref
+      ? (course.repo || "track") + " / " + branch.name
       : done
-        ? "FINISH · " + short(course.tip)
+        ? "FINISH · " + short(branch.id)
         : fork
-          ? "경로 선택 · " + r.choices.length + "개"
+          ? "경로 선택 · " + (r.choices.length - 1) + "개 출구"
           : short(n.id) +
             " · " +
             (r.merge
@@ -220,34 +271,45 @@ function makeHistoryRide(course) {
     $("terminal").textContent = "COMMIT";
     $("log").textContent = short(n.id) + "\n" + n.subject;
     let title, hint;
-    if (home) {
-      title = "Track의 커밋 " + count + "개를 따라 달리세요";
+    if (pit) {
+      title = "미병합 브랜치 끝 · " + nameOf(n.id);
       hint =
-        (forks || merges
-          ? "갈림길에서 커밋을 고르고 병합 지점에서 제동하세요."
+        "여기서 본선으로 연결된 병합 기록이 없습니다. 출구로 돌아가 본선 주행을 이어가세요.";
+    } else if (home) {
+      title = branch.name + " 본선 · " + road.length + "개 게이트";
+      hint =
+        (forks || merges || count > road.length
+          ? "본선은 직진, 출구는 →입니다."
           : "이 이력은 갈림길 없이 이어집니다.") +
         " ← → 로 차선을 맞추고 노란 게이트 직전에 ↓를 누르세요.";
     } else if (done) {
-      title = "완주! " + r.hits + " / " + r.trail.length + " 게이트 통과";
+      title =
+        (r.practice ? "출구 연습 완료! " : "완주! ") +
+        r.hits +
+        " / " +
+        (r.passed || 0) +
+        " 게이트 통과";
       hint =
         "전체 " +
         count +
         "개 중 " +
-        r.trail.length +
+        (r.passed || 0) +
         "개 커밋을 지났습니다. 벌점 " +
         r.penalty +
         "초가 기록에 포함됐습니다.";
     } else if (fork) {
-      title = "어느 커밋으로 갈까요?";
-      hint = choices()
-        .map(
-          (id, i) =>
-            (i ? "→ " : "← ") +
-            short(id) +
-            " " +
-            byId.get(id).subject.slice(0, 42),
-        )
-        .join("　");
+      const [direct, exit] = choices();
+      title =
+        "직진 " + (direct ? nameOf(direct) : "결승선") + " · → " + nameOf(exit);
+      hint =
+        "출구 " +
+        (r.page + 1) +
+        " / " +
+        (r.choices.length - 1) +
+        " · " +
+        short(exit) +
+        " " +
+        byId.get(exit).subject;
     } else {
       title = r.merge
         ? "병합 지점 · 가운데에서 제동하세요"
@@ -269,15 +331,34 @@ function makeHistoryRide(course) {
     $("hint").textContent = hint;
     for (const id of controls) $(id).hidden = show;
     $("next").hidden = false;
-    $("next").textContent = home
-      ? "실제 코스 출발 ↵"
-      : done
-        ? "다시 달리기 ↵"
-        : fork && r.choices.length > 2
-          ? "다른 길"
-          : r.paused
-            ? "계속"
-            : "정지";
+    $("next").textContent = pit
+      ? "본선 복귀 ↵"
+      : home
+        ? "실제 코스 출발 ↵"
+        : done
+          ? "다시 달리기 ↵"
+          : fork && r.choices.length > 2
+            ? "다른 길"
+            : r.paused
+              ? "계속"
+              : "정지";
+    $("sign").hidden = fork;
+    const mark =
+      n.tag ||
+      (!n.parents.length
+        ? "출발점"
+        : n.id === branch.id
+          ? "결승점"
+          : n.parents.length > 1
+            ? "병합"
+            : !n.children.length
+              ? "종점"
+              : (n.index + 1) % 10 === 0
+                ? "마일스톤 " + (n.index + 1)
+                : "커밋");
+    $("badge").textContent = mark + " · " + short(n.id);
+    $("message").textContent = n.subject || "(제목 없음)";
+    drawMap(map, road, r);
     graph();
     strip();
     paintRide();
@@ -289,14 +370,14 @@ function makeHistoryRide(course) {
     const near = r.progress > 0.77;
     let cue = "",
       guide = "";
-    if (r.paused) cue = "일시 정지";
+    if (r.phase === "pitStop") cue = "PIT · 미병합";
+    else if (r.paused) cue = "일시 정지";
     else if (fork)
       cue =
-        r.lane === 0
-          ? "← 경로 선택 →"
-          : r.lane > 0 && !choices()[1]
-            ? "← 왼쪽을 선택하세요"
-            : "진입 중";
+        (r.lane > 0 ? "출구 진입 →" : "직진 · → 출구") +
+        " " +
+        Math.ceil(4 * (1 - r.progress)) +
+        "s";
     else if (gate) {
       if (r.lane !== r.target) guide = r.lane < r.target ? "right" : "left";
       else if (r.slow && near) guide = "brake";
@@ -308,13 +389,13 @@ function makeHistoryRide(course) {
               ? "제동 중"
               : "↓ 지금 제동"
             : ["← 왼쪽", "가운데", "오른쪽 →"][r.target + 1];
-    } else cue = home ? short(roots[0]) + " → " + short(course.tip) : "FINISH";
+    } else cue = home ? short(root) + " → " + short(branch.id) : "FINISH";
     $("banner").textContent = cue;
     $("timer").textContent = home
       ? "GIT HISTORY"
       : (r.time + r.penalty).toFixed(2) + " s";
     for (const id of controls) $(id).className = id === guide ? "guide" : "";
-    const ids = choices();
+
     paint(
       {
         phase: fork ? "fork" : gate ? (r.merge ? "gitMerge" : "race") : "idle",
@@ -324,7 +405,8 @@ function makeHistoryRide(course) {
         gateProgress: r.progress,
         distance: r.distance,
         night: current().index >= count * 0.65,
-        signs: fork ? [short(ids[0]), ids[1] ? short(ids[1]) : "—"] : null,
+        exit: fork,
+        signs: fork ? [choices()[0] ? "↑ 직진" : "FINISH", "출구 →"] : null,
       },
       r.target,
       r.slow,
@@ -332,14 +414,16 @@ function makeHistoryRide(course) {
   }
   return {
     active: false,
+    ref: branch.name,
+    jump,
     reset: start,
     next,
     act,
     text: () =>
       JSON.stringify({
         ...r,
-        course: course.ref,
-        tip: course.tip,
+        course: branch.name,
+        tip: branch.id,
         choices: choices(),
         cue: $("banner").textContent,
       }),
@@ -356,10 +440,12 @@ window.historyRide = makeHistoryRide(window.trackCourse);
 function selectRide(history) {
   window.historyRide.active = history;
   $("strip").hidden = !history;
+  $("atlas").hidden = $("routes").hidden = !history;
+  if (!history) $("sign").hidden = true;
   $("history").setAttribute("aria-pressed", String(history));
   $("practice").setAttribute("aria-pressed", String(!history));
   $("source").textContent = history
-    ? "track / " + window.trackCourse.ref
+    ? (window.trackCourse.repo || "track") + " / " + window.historyRide.ref
     : "Git 튜토리얼";
   $("notice").textContent = history
     ? "로컬 Git 기록 · 실제 저장소는 변경되지 않습니다"

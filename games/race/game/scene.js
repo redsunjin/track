@@ -137,7 +137,10 @@ function paint(s, lane, slow) {
   const fork = (t) =>
     forked ? Math.max(0, 1 - t / (0.51 + 0.48 * s.progress)) * 87 : 0;
   const edge = (side, t, offset = 0) =>
-    center(t) + side * (fork(t) + width(t) * (1 + offset));
+    center(t) +
+    side *
+      ((s.exit ? (side === 1 ? 134 * (1 - t) : 0) : fork(t)) +
+        width(t) * (1 + offset));
   const laneCenter = (lane, t) => center(t) + (lane * width(t) * 2) / 3;
   const path = (t) => Math.max(0, t - 0.14) * 36;
   function road(t) {
@@ -169,7 +172,7 @@ function paint(s, lane, slow) {
       const band = Math.floor(6 / (t + 0.09) + travel * 12) % 2;
       for (const side of [-1, 1]) {
         const shoulder = edge(side, t),
-          inner = 240 + side * gap;
+          inner = s.exit ? 306 + side * gap * 0.71 : 240 + side * gap;
         box(
           Math.min(shoulder, inner),
           126 + j,
@@ -251,11 +254,11 @@ function paint(s, lane, slow) {
   }
   if (forked) {
     for (let side of [-1, 1]) {
-      let x = 240 + side * 86,
+      let x = s.exit ? (side < 0 ? 240 : 374) : 240 + side * 86,
         c = side < 0 ? "#63ffda" : "#ffcb6b";
       box(x - 36, 108, 3, 29, "#171832");
       box(x + 33, 108, 3, 29, "#171832");
-      if (s.lane === side) {
+      if ((s.exit && !s.lane ? -1 : s.lane) === side) {
         polygon(c, x - 9, 74, x + 9, 74, x, 84);
         box(x - 47, 84, 94, 32, "#ffffff");
       }

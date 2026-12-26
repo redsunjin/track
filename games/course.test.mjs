@@ -5,20 +5,34 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { runInNewContext } from "node:vm";
-import { readCourse, serialize } from "./course.mjs";
+import { readCourse, serialize, standalone } from "./course.mjs";
 
-function ride(course) {
+function ride(course, branchIndex = 0) {
   const elements = new Map();
   const $ = (id) => {
     if (!elements.has(id)) elements.set(id, { setAttribute() {} });
     return elements.get(id);
   };
   const window = { trackCourse: course };
+  const context = { window, $, paint() {} };
   runInNewContext(
-    readFileSync(new URL("./race/game/history.js", import.meta.url), "utf8"),
-    { window, $, paint() {} },
+    ["routes", "history"]
+      .map((file) =>
+        readFileSync(
+          new URL("./race/game/" + file + ".js", import.meta.url),
+          "utf8",
+        ),
+      )
+      .join("\n"),
+    context,
   );
-  const api = window.historyRide;
+  const api = branchIndex
+    ? runInNewContext(
+        "makeHistoryRide(window.trackCourse," + branchIndex + ")",
+        context,
+      )
+    : window.historyRide;
+  api.reset();
   return { ...api, state: () => JSON.parse(api.text()) };
 }
 
@@ -88,6 +102,31 @@ test("Real Git fork, both paths, two-parent merge and safe offline serialization
   assert.equal(data.nodes.length, 4);
   assert.ok(!serialize(data).includes("</script>"));
   assert.deepEqual(data.nodes.at(-1).parents, [b, c]);
+  assert.ok(!standalone(data).includes("merge </script>"));
+  git("tag", "v1", m);
+  git("switch", "-q", "-c", "pending", b);
+  const side = commit("ongoing");
+  const pending = readCourse(repo);
+  assert.equal(pending.nodes.find((n) => n.id === m).tag, "v1");
+  const g = ride(pending);
+  g.next();
+  g.advance(7000);
+  assert.equal(g.state().id, b);
+  g.advance(3000);
+  g.act(1);
+  g.advance(6500);
+  assert.equal(g.state().id, side);
+  assert.equal(g.state().phase, "pitStop");
+  g.next();
+  g.advance(3200);
+  assert.equal(g.state().phase, "finish");
+  assert.equal(g.state().id, m);
+  assert.deepEqual(g.state().excursions, [[b, side]]);
+  const alternate = ride(pending, 2);
+  alternate.next();
+  alternate.advance(23000);
+  assert.deepEqual(alternate.state().trail, [a, b, side]);
+  assert.equal(alternate.state().course, "pending");
   for (const direction of [-1, 1]) {
     const g = ride(data);
     g.next();
@@ -96,7 +135,7 @@ test("Real Git fork, both paths, two-parent merge and safe offline serialization
     const selected = g.state().choices[direction < 0 ? 0 : 1];
     assert.ok([b, c].includes(selected));
     g.act(direction);
-    g.advance(3000);
+    g.advance(3400);
     assert.equal(g.state().id, m);
     assert.ok(g.state().merge);
     g.advance(3100);

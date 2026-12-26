@@ -287,4 +287,4 @@ The terminal map now renders a wrapped retro course board with sector markers an
 
 ## Optional Git racing tutorial
 
-Open [Merge Run](games/race/RUN.md) locally to practice branching, switching and merging before a night race. The standalone game uses simulated commits and ships separately from the CLI.
+Open [Merge Run](games/race/RUN.md) locally to practice branching, switching and merging before a night race. Choose a branch as your main road, follow exits and compare course records. Export a private offline ride from a local checkout with `node games/course.mjs --repo "/path/to/repo" --base main --out "../my-ride.html"`. This file includes commit subjects and refs.
