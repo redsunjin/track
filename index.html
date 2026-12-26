@@ -1,0 +1,3309 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Track • Merge Run</title>
+  <style>* {
+  box-sizing: border-box;
+}
+:root {
+  --mint: #5affd5;
+  --gold: #ffcd65;
+  --dim: #a4b1cd;
+  color-scheme: dark;
+}
+body {
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 32% 14%, #212043, transparent 55%), #090c18;
+  color: #f6f6ff;
+  font:
+    16px system-ui,
+    sans-serif;
+  display: grid;
+  min-height: 100svh;
+  align-items: center;
+}
+main {
+  width: min(1170px, 95vw);
+  margin: 20px auto;
+}
+header,
+footer,
+.cap,
+.hud,
+#parts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+header {
+  margin-bottom: 18px;
+}
+strong {
+  font: italic 1000 clamp(22px, 3.3vw, 46px) Arial;
+  letter-spacing: -0.05em;
+}
+i {
+  color: #ff526e;
+  letter-spacing: -0.08em;
+  margin-right: 6px;
+}
+em {
+  color: var(--mint);
+}
+section {
+  display: grid;
+  grid-template-columns: 2.55fr 1fr;
+  gap: 14px;
+}
+.view {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #554b78;
+  background: #171831;
+  align-self: center;
+}
+canvas {
+  width: 100%;
+  display: block;
+  image-rendering: pixelated;
+}
+.hud {
+  position: absolute;
+  inset: 4% 3% auto;
+  font: bold clamp(12px, 1.3vw, 18px) monospace;
+}
+.hud span,
+#banner:not(:empty) {
+  background: #0b0f22e8;
+  padding: 6px 11px;
+  border-bottom: 2px solid var(--mint);
+}
+#timer:empty {
+  display: none;
+}
+#banner {
+  position: absolute;
+  top: 24%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-weight: 900;
+  text-align: center;
+  white-space: nowrap;
+}
+aside,
+article {
+  background: #13192d;
+  border: 1px solid #323b58;
+  padding: clamp(12px, 1.8vw, 24px);
+}
+aside {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+.cap,
+small,
+#head {
+  font: 700 13px monospace;
+  letter-spacing: 0.09em;
+  color: var(--mint);
+}
+#head {
+  color: white;
+  letter-spacing: 0;
+}
+svg {
+  display: block;
+  width: 100%;
+}
+#parts {
+  gap: 8px;
+}
+#parts span {
+  padding: 9px 2px;
+  flex: 1;
+  text-align: center;
+  background: #1f263e;
+  color: var(--dim);
+  font-size: 14px;
+}
+#parts .on {
+  color: var(--gold);
+  background: #352f32;
+}
+.console {
+  background: #090e1e;
+  padding: 14px;
+  min-height: 119px;
+}
+.console small {
+  color: var(--dim);
+}
+pre {
+  font: 13px/1.65 monospace;
+  margin: 6px 0 0;
+  color: var(--mint);
+  white-space: pre-wrap;
+}
+article {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 16px;
+  align-items: center;
+  border-left: 4px solid var(--mint);
+}
+h1 {
+  font-size: clamp(18px, 2vw, 26px);
+  margin: 6px 0;
+}
+#hint {
+  color: #c2cbe2;
+  line-height: 1.55;
+  word-break: keep-all;
+}
+#hint.warn {
+  color: var(--gold);
+}
+nav {
+  display: flex;
+  gap: 10px;
+}
+button {
+  background: #252d48;
+  border: 1px solid #485270;
+  border-radius: 5px;
+  color: white;
+  font: 700 16px system-ui;
+  cursor: pointer;
+  touch-action: manipulation;
+  padding: 14px;
+}
+button:hover {
+  filter: brightness(1.22);
+}
+button:active {
+  transform: translateY(2px);
+}
+nav button {
+  min-width: 144px;
+  border-bottom: 4px solid #64769e;
+}
+#right {
+  background: var(--mint);
+  border-color: #26ac96;
+  color: #081b26;
+}
+#brake {
+  background: #ffce70;
+  color: #271527;
+  border-color: #d58d45;
+}
+#reset,
+footer {
+  font-size: 13px;
+  color: var(--dim);
+}
+#reset {
+  padding: 8px 12px;
+  background: transparent;
+}
+footer {
+  margin-top: 14px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+@media (max-width: 990px) {
+  section {
+    grid-template-columns: 1fr;
+  }
+  main {
+    max-width: 740px;
+  }
+  aside {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 14px;
+  }
+  svg {
+    grid-row: 2/4;
+    max-height: 120px;
+  }
+  .console {
+    min-height: 0;
+    padding: 6px;
+  }
+  .console small {
+    display: none;
+  }
+  pre {
+    margin: 0;
+    font-size: 12px;
+  }
+  article {
+    grid-template-columns: 1fr;
+    margin-top: 8px;
+  }
+  nav button {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 5px;
+    font-size: 14px;
+  }
+  #parts span {
+    padding: 3px;
+    font-size: 12px;
+  }
+  section {
+    gap: 8px;
+  }
+}
+@media (max-width: 600px) {
+  main {
+    margin: 10px auto;
+  }
+  header {
+    margin-bottom: 10px;
+  }
+  .cap,
+  #head {
+    font-size: 10px;
+  }
+  pre {
+    font-size: 10px;
+    line-height: 1.4;
+  }
+  aside {
+    padding: 7px;
+    gap: 5px;
+  }
+  .console {
+    align-self: center;
+  }
+  article {
+    gap: 10px;
+  }
+  #hint {
+    font-size: 14px;
+  }
+  footer {
+    font-size: 11px;
+  }
+  #banner {
+    font-size: 13px;
+  }
+  #reset {
+    font-size: 11px;
+    padding: 6px;
+  }
+  #parts {
+    gap: 3px;
+  }
+}
+.tools {
+  display: flex;
+  gap: 6px;
+}
+#skip {
+  padding: 6px 10px;
+  background: #19233d;
+  font-size: 13px;
+}
+#right,
+#brake {
+  background: #252d48;
+  color: white;
+  border-color: #64769e;
+}
+nav button {
+  min-width: 104px;
+  white-space: nowrap;
+}
+nav .guide,
+#next,
+nav #right.guide {
+  background: var(--mint);
+  color: #071d27;
+  border-color: #26ac96;
+}
+nav #brake.guide {
+  background: var(--gold);
+  color: #241224;
+  border-color: #cb913b;
+}
+#banner {
+  top: 17%;
+  font-size: clamp(12px, 1.5vw, 19px);
+}
+#hint {
+  min-height: 3.1em;
+}
+#log {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 990px) {
+  nav button {
+    min-width: 0;
+  }
+  main {
+    display: flex;
+    flex-direction: column;
+  }
+  section {
+    display: contents;
+  }
+  .view {
+    width: 100%;
+  }
+  article {
+    order: 1;
+  }
+  aside {
+    order: 2;
+    margin-top: 8px;
+  }
+  footer {
+    order: 3;
+  }
+}
+@media (max-width: 600px) {
+  #skip,
+  #reset {
+    font-size: 11px;
+    padding: 6px;
+  }
+  strong {
+    font-size: 18px;
+  }
+  .tools {
+    gap: 3px;
+  }
+  #banner {
+    top: 19%;
+    padding: 4px 7px;
+  }
+  .hud span {
+    font-size: 11px;
+    padding: 3px 5px;
+  }
+  #hint {
+    font-size: 13px;
+  }
+}
+@media (max-width: 385px) {
+  header {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  strong {
+    font-size: 16px;
+  }
+}
+.modes {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.modes button {
+  padding: 8px 16px;
+  font-size: 14px;
+  background: #171d34;
+  color: var(--dim);
+}
+.modes button[aria-pressed="true"] {
+  background: var(--mint);
+  color: #091830;
+  border-color: var(--mint);
+}
+#source {
+  margin-left: auto;
+  color: var(--dim);
+  font: 14px monospace;
+}
+#log {
+  max-height: 86px;
+  overflow: auto;
+}
+#step,
+#title,
+#source {
+  overflow-wrap: anywhere;
+}
+#next:not([hidden]) {
+  min-width: 130px;
+}
+@media (max-width: 990px) {
+  nav:has(#next:not([hidden])) {
+    flex-wrap: wrap;
+  }
+  #next:not([hidden]) {
+    min-width: 72px;
+  }
+  #log {
+    max-height: 66px;
+  }
+}
+@media (max-width: 600px) {
+  .modes button {
+    font-size: 12px;
+    padding: 6px 9px;
+  }
+  #source {
+    font-size: 11px;
+  }
+  .modes {
+    margin-bottom: 8px;
+  }
+  #parts span {
+    font-size: 11px;
+  }
+  #next:not([hidden]) {
+    min-width: 65px;
+  }
+  nav {
+    gap: 5px;
+  }
+}
+#strip:not([hidden]) {
+  position: absolute;
+  bottom: 2%;
+  left: 3%;
+  width: 94%;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  background: #10152ad9;
+  align-items: center;
+}
+#strip i {
+  margin: 0;
+  flex: 1;
+  height: 5px;
+  background: #657091;
+}
+#strip .slow {
+  background: #faaf57;
+}
+#strip .join {
+  background: #ff557e;
+}
+#strip .passed {
+  background: var(--mint);
+}
+#strip .now {
+  height: 10px;
+  background: white;
+}
+@media (max-width: 600px) {
+  #strip:not([hidden]) {
+    gap: 1px;
+    padding: 2px;
+    bottom: 1%;
+  }
+  #strip i {
+    height: 3px;
+  }
+  #strip .now {
+    height: 6px;
+  }
+}
+#routes:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+#routes label,
+#routes button,
+select,
+dialog button {
+  font-size: 13px;
+}
+#routes button,
+select,
+dialog button {
+  color: #dde6fc;
+  background: #1c243b;
+  border: 1px solid #404e73;
+  padding: 7px 11px;
+  border-radius: 5px;
+}
+select {
+  max-width: 35vw;
+}
+#routes label {
+  color: var(--mint);
+  font-weight: 700;
+}
+#atlas {
+  margin-top: 12px;
+  padding: 13px 16px;
+  background: #13192d;
+  border: 1px solid #323b58;
+  order: 2;
+}
+#overview {
+  height: 74px;
+  max-height: none;
+}
+.legend {
+  color: #bac6e4;
+  font-size: 12px;
+}
+.legend b {
+  color: #6b8cfe;
+}
+.legend em {
+  color: var(--mint);
+}
+.legend span {
+  color: var(--gold);
+}
+#sign {
+  position: absolute;
+  left: 3%;
+  top: 31%;
+  padding: 7px 10px;
+  border: 2px solid #d7fff8;
+  background: #085344;
+  box-shadow: 0 3px #0a1731;
+  border-radius: 4px;
+  width: 32%;
+  pointer-events: none;
+}
+#sign:after {
+  content: "";
+  display: block;
+  position: absolute;
+  left: 21%;
+  top: 100%;
+  height: 22px;
+  width: 5px;
+  background: #ccdaef;
+  box-shadow: 3px 0 #263653;
+}
+#sign small {
+  color: #ffef9e;
+  font: 700 clamp(9px, 1vw, 13px) monospace;
+  letter-spacing: 0;
+}
+#sign strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font: 700 clamp(12px, 1.35vw, 18px)/1.23 system-ui;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+dialog {
+  width: min(690px, 94vw);
+  max-height: 78svh;
+  color: white;
+  background: #141b31;
+  border: 1px solid #65749d;
+  border-radius: 10px;
+  overflow: auto;
+}
+dialog::backdrop {
+  background: #050918c9;
+}
+dialog form {
+  float: right;
+}
+dialog h2 {
+  margin: 0 0 16px;
+  font-size: 20px;
+}
+dialog table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+  font-size: 14px;
+}
+dialog th,
+dialog td {
+  padding: 8px;
+  border-bottom: 1px solid #384464;
+}
+dialog td:first-child {
+  overflow-wrap: anywhere;
+  max-width: 200px;
+}
+dialog p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #cbd6ef;
+}
+dialog pre {
+  background: #0a1020;
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 990px) {
+  #atlas {
+    order: 2;
+  }
+  #overview {
+    height: 52px;
+  }
+}
+@media (max-width: 600px) {
+  #sign {
+    top: 34%;
+    padding: 3px 4px;
+    width: 33%;
+  }
+  #sign strong {
+    font-size: 10px;
+  }
+  #sign:after {
+    height: 10px;
+    width: 3px;
+  }
+  #routes button,
+  select {
+    font-size: 11px;
+    padding: 6px;
+  }
+  #routes {
+    gap: 4px;
+  }
+  #atlas {
+    padding: 8px;
+  }
+  #position {
+    font-size: 10px;
+  }
+  #overview {
+    height: 40px;
+  }
+  dialog td,
+  dialog th {
+    padding: 5px;
+    font-size: 12px;
+  }
+  .legend {
+    font-size: 10px;
+  }
+}
+
+#source,
+#head,
+#badge {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+#head {
+  max-width: 62%;
+  text-align: right;
+}
+.modes button {
+  white-space: nowrap;
+}
+#sign small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#strip:not([hidden]) {
+  overflow: hidden;
+}
+#overview {
+  max-width: 100%;
+}
+dialog td button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  #sign {
+    top: 29%;
+    width: 35%;
+  }
+  #sign strong {
+    font-size: 11px;
+  }
+}
+
+#jump {
+  color: #ffdc81;
+  border-color: #a6874a;
+}
+#githubBox {
+  margin: 0 0 10px;
+}
+#githubForm {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  background: #141b31;
+  border: 1px solid #435073;
+  border-radius: 6px;
+  padding: 6px;
+}
+#githubForm:focus-within {
+  border-color: var(--mint);
+}
+#githubForm label {
+  padding: 0 6px;
+  font-size: 14px;
+  font-weight: 800;
+}
+#repoUrl {
+  flex: 1;
+  min-width: 0;
+  background: #090e1f;
+  color: #eff2ff;
+  border: 1px solid #303b5c;
+  border-radius: 4px;
+  font: 15px monospace;
+  padding: 10px;
+}
+#repoUrl::placeholder {
+  color: #94a4c6;
+}
+#githubForm button {
+  padding: 10px 16px;
+  font-size: 14px;
+}
+#importButton {
+  background: var(--mint);
+  color: #0b1c25;
+}
+#importButton:disabled {
+  opacity: 0.55;
+}
+#loadStatus {
+  margin: 5px 3px 0;
+  color: #b4c5df;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+#loadStatus.problem {
+  color: #ffbd77;
+}
+#source {
+  overflow-wrap: anywhere;
+  text-align: right;
+  min-width: 0;
+}
+#routes select {
+  max-width: 32vw;
+}
+#sign {
+  pointer-events: none;
+}
+@media (max-width: 600px) {
+  #githubForm {
+    gap: 4px;
+    padding: 4px;
+    flex-wrap: wrap;
+  }
+  #githubForm label {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+  }
+  #repoUrl {
+    padding: 8px;
+    font-size: 13px;
+  }
+  #githubForm button {
+    padding: 9px 8px;
+    font-size: 12px;
+  }
+  #loadStatus {
+    font-size: 11px;
+  }
+  #routes select {
+    max-width: 29vw;
+  }
+}
+
+#audioControls:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+#sound {
+  font-size: 13px;
+  padding: 8px 10px;
+  background: transparent;
+  color: var(--dim);
+}
+#sound[aria-pressed="true"] {
+  color: var(--mint);
+  border-color: #368c83;
+}
+#volume {
+  width: 82px;
+  accent-color: var(--mint);
+  cursor: pointer;
+}
+@media (max-width: 700px) {
+  header {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tools {
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  #volume {
+    width: 58px;
+  }
+  #sound {
+    font-size: 11px;
+    padding: 6px;
+  }
+}
+</style>
+  <main>
+    <header>
+      <strong><i>///</i> TRACK <em>MERGE RUN</em></strong>
+      <div class="tools">
+        <div id="audioControls">
+          <button id="sound" aria-label="게임 소리" aria-pressed="true">
+            소리 켜짐
+          </button>
+          <input
+            id="volume"
+            type="range"
+            min="0"
+            max="100"
+            value="32"
+            aria-label="효과음 음량"
+          />
+        </div>
+        <button id="skip">연습 건너뛰기</button
+        ><button id="reset" aria-label="처음부터 다시 시작">↻ 다시 시작</button>
+      </div>
+    </header>
+    <div class="modes">
+      <button id="history">실제 Git 코스</button
+      ><button id="practice">분기 연습</button><span id="source"></span>
+    </div>
+    <div id="githubBox">
+      <form id="githubForm">
+        <label for="repoUrl">GitHub</label>
+        <input
+          type="text"
+          inputmode="url"
+          autocomplete="off"
+          spellcheck="false"
+          autocapitalize="none"
+          id="repoUrl"
+          aria-label="공개 GitHub 저장소 주소"
+          placeholder="https://github.com/owner/repo"
+          required
+        />
+        <button type="submit" id="importButton">코스 생성 · 출발</button>
+        <button type="button" id="cancelLoad" hidden>취소</button>
+      </form>
+      <div id="loadStatus" role="status" aria-live="polite">
+        공개 저장소 주소를 붙여 넣으세요. 코스가 준비되면 3초 뒤 출발합니다.
+      </div>
+    </div>
+    <div id="routes">
+      <label
+        >본선
+        <select id="branch" aria-label="본선 브랜치"></select
+      ></label>
+      <button id="jump" hidden>출구 연습</button
+      ><button id="compare">코스 비교</button
+      ><button id="personal">도움말</button
+      ><button id="offline" hidden>기본 코스</button>
+    </div>
+    <dialog id="details">
+      <form method="dialog"><button>닫기</button></form>
+      <h2 id="detailTitle"></h2>
+      <div id="detailBody"></div>
+    </dialog>
+    <section>
+      <div class="view">
+        <canvas
+          width="480"
+          height="270"
+          aria-label="노을이 지는 해안도로 레이싱 코스"
+        ></canvas>
+        <div class="hud"><span id="mode"></span><span id="timer"></span></div>
+        <div id="banner"></div>
+        <div id="sign" hidden>
+          <small id="badge"></small><strong id="message"></strong>
+        </div>
+        <div id="strip" aria-label="커밋 진행 상황"></div>
+      </div>
+      <aside>
+        <div class="cap">GIT GRAPH <span id="head"></span></div>
+        <svg
+          viewBox="0 0 288 118"
+          id="graph"
+          aria-label="왼쪽에서 오른쪽으로 읽는 커밋 그래프"
+        ></svg>
+        <div id="parts"></div>
+        <div class="console">
+          <small id="terminal">TERMINAL</small>
+          <pre id="log"></pre>
+        </div>
+      </aside>
+    </section>
+    <article>
+      <div aria-live="polite">
+        <small id="step"></small>
+        <h1 id="title"></h1>
+        <div id="hint"></div>
+      </div>
+      <nav>
+        <button id="left">← 왼쪽</button><button id="brake">↓ 제동</button
+        ><button id="right">오른쪽 →</button><button id="next" hidden></button>
+      </nav>
+    </article>
+    <div id="atlas">
+      <div class="cap">전체 Git 그래프 <span id="position"></span></div>
+      <svg
+        id="overview"
+        viewBox="0 0 1000 74"
+        preserveAspectRatio="none"
+        aria-label="전체 커밋 이력과 현재 위치"
+      ></svg>
+      <div class="legend">
+        🔴 현재 위치　 <b>━</b> 본선　 <em>━</em> 주행 기록　
+        <span>◆</span> 주요 지점
+      </div>
+    </div>
+    <footer>
+      <span id="keys">자동 가속 · ← → 한 칸씩 이동 · ↓ 제동 · F 전체 화면</span
+      ><span id="notice">모의 저장소 · 실제 Git은 변경되지 않습니다</span>
+    </footer>
+  </main>
+  <script>// Procedural arcade effects. Audio starts only on a user gesture.
+(() => {
+  const button = document.getElementById("sound"),
+    slider = document.getElementById("volume");
+  const Engine = window.AudioContext || window.webkitAudioContext;
+  if (!Engine) {
+    button.parentElement.hidden = true;
+    return;
+  }
+  let ctx,
+    master,
+    motor,
+    engineGain,
+    lastRPM = 0,
+    rolling = false,
+    muted = false,
+    volume = 32;
+  try {
+    const v = localStorage.getItem("merge-run-volume");
+    if (v !== null && Number(v) > 0 && Number(v) <= 100) volume = Number(v);
+    muted = localStorage.getItem("merge-run-muted") === "1";
+  } catch {}
+  function refresh() {
+    button.textContent = muted ? "소리 꺼짐" : "소리 켜짐";
+    button.setAttribute("aria-pressed", String(!muted));
+    slider.value = muted ? 0 : volume;
+    if (ctx)
+      master.gain.setTargetAtTime(
+        muted || document.hidden ? 0 : volume / 100,
+        ctx.currentTime,
+        0.012,
+      );
+  }
+  function enable() {
+    if (!ctx) {
+      try {
+        ctx = new Engine();
+        master = ctx.createGain();
+        master.gain.value = 0;
+        master.connect(ctx.destination);
+        const filter = ctx.createBiquadFilter();
+        filter.frequency.value = 340;
+        engineGain = ctx.createGain();
+        engineGain.gain.value = 0;
+        motor = ctx.createOscillator();
+        motor.type = "sawtooth";
+        motor.frequency.value = 52;
+        motor.connect(filter).connect(engineGain).connect(master);
+        motor.start();
+        refresh();
+      } catch {
+        ctx = null;
+        button.parentElement.hidden = true;
+        return;
+      }
+    }
+    if (ctx.state !== "running") ctx.resume().catch(() => {});
+  }
+  function unlock() {
+    if (!muted) enable();
+  }
+  document.addEventListener("click", unlock, true);
+  document.addEventListener(
+    "keydown",
+    (e) => {
+      if (
+        !e.repeat &&
+        ["ArrowLeft", "ArrowRight", "ArrowDown", "Enter", " "].includes(e.key)
+      )
+        unlock();
+    },
+    true,
+  );
+  function beep(from, to, seconds, gain = 0.12, delay = 0, type = "square") {
+    if (!ctx || muted || document.hidden) return;
+    const t = ctx.currentTime + delay,
+      osc = ctx.createOscillator(),
+      env = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(from, t);
+    osc.frequency.exponentialRampToValueAtTime(to, t + seconds);
+    env.gain.setValueAtTime(0, t);
+    env.gain.linearRampToValueAtTime(gain, t + 0.005);
+    env.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
+    osc.connect(env).connect(master);
+    osc.start(t);
+    osc.stop(t + seconds + 0.01);
+  }
+  function cue(event) {
+    switch (event) {
+      case "tick":
+        beep(490, 490, 0.16);
+        break;
+      case "start":
+        beep(920, 1100, 0.33, 0.15);
+        beep(90, 220, 0.35, 0.1, 0, "triangle");
+        break;
+      case "lane":
+        beep(230, 350, 0.07, 0.065);
+        break;
+      case "brake":
+        beep(390, 65, 0.32, 0.09, 0, "sawtooth");
+        break;
+      case "pass":
+        beep(760, 1380, 0.15, 0.085);
+        break;
+      case "miss":
+        beep(165, 63, 0.28, 0.12);
+        break;
+      case "fork":
+        beep(435, 590, 0.12);
+        beep(435, 590, 0.12, 0.11, 0.15);
+        break;
+      case "merge":
+        beep(425, 840, 0.24);
+        beep(1190, 840, 0.24, 0.075);
+        break;
+      case "finish":
+        for (let i = 0; i < 4; i++)
+          beep(400 + i * 180, 1000 + i * 190, 0.23, 0.11, i * 0.115);
+        break;
+    }
+  }
+  function drive(state) {
+    if (!ctx) return;
+    const active =
+      !!state &&
+      !state.paused &&
+      !state.waiting &&
+      !state.countdown &&
+      [
+        "race",
+        "gate",
+        "junction",
+        "fork",
+        "pit",
+        "switch",
+        "merge",
+        "return",
+      ].includes(state.phase);
+    if (active !== rolling) {
+      rolling = active;
+      engineGain.gain.setTargetAtTime(
+        active ? 0.09 : 0,
+        ctx.currentTime,
+        0.045,
+      );
+    }
+    if (active) {
+      const rpm = state.brake
+        ? 44
+        : Math.round(
+            68 +
+              14 * Math.sin(state.distance * 2.2) +
+              5 * Math.sin(state.distance * 9),
+          );
+      if (rpm !== lastRPM) {
+        motor.frequency.setTargetAtTime(rpm, ctx.currentTime, 0.07);
+        lastRPM = rpm;
+      }
+    }
+  }
+  function save() {
+    try {
+      localStorage.setItem("merge-run-volume", String(volume));
+      localStorage.setItem("merge-run-muted", muted ? "1" : "0");
+    } catch {}
+    refresh();
+  }
+  button.onclick = () => {
+    muted = !muted;
+    if (!muted) enable();
+    save();
+    cue("pass");
+  };
+  slider.oninput = () => {
+    muted = Number(slider.value) === 0;
+    if (!muted) {
+      volume = Number(slider.value);
+      enable();
+    }
+    save();
+  };
+  slider.onchange = () => cue("lane");
+  document.addEventListener("visibilitychange", refresh);
+  window.arcade = { drive, cue };
+  refresh();
+})();
+</script>
+  <script>// Original low-resolution coastal road. Perspective is evaluated per scanline.
+const ctx = document.querySelector("canvas").getContext("2d");
+function box(x, y, w, h, c) {
+  ctx.fillStyle = c;
+  ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+}
+function polygon(c, ...pts) {
+  ctx.fillStyle = c;
+  ctx.beginPath();
+  for (let i = 0; i < pts.length; i += 2)
+    ctx.lineTo(Math.round(pts[i]), Math.round(pts[i + 1]));
+  ctx.closePath();
+  ctx.fill();
+}
+function sky(night) {
+  let gradient = ctx.createLinearGradient(0, 0, 0, 132);
+  (night
+    ? ["#111637", "#392778", "#b74794", "#fb7777"]
+    : ["#362673", "#9c458c", "#fc7073", "#ffbf68"]
+  ).forEach((c, i) => gradient.addColorStop(i / 3, c));
+  box(0, 0, 480, 140, gradient);
+  for (let i = 0; i < 65; i++)
+    box((i * 157) % 480, (i * i * 11) % 84, 1, 1, "#fff2d4");
+  for (let y = -35; y <= 35; y++) {
+    let w = Math.sqrt(1225 - y * y);
+    if (night || y < 0 || y % 6 < 4)
+      box(
+        306 - w,
+        84 + y,
+        2 * w + 1,
+        1,
+        night ? "#ffe7cb" : y < 0 ? "#fff38f" : "#ffb361",
+      );
+  }
+  for (let j = 0; j < 2; j++)
+    for (let x = 0; x < 480; x += 2) {
+      const h =
+        ((Math.sin(x * 0.045 + j * 10) + Math.sin(x * 0.12) * 0.3 + 1.4) *
+          Math.abs(x - 274)) /
+          13 +
+        6;
+      box(x, 127 - h, 2, h + 2, j ? "#4a3467" : "#894876");
+    }
+  box(0, 123, 480, 147, "#39356a");
+  for (let i = 0; i < 110; i++)
+    box(
+      (i * i * 13) % 480,
+      124 + ((i * 17) % 53),
+      4 + (i % 19),
+      1,
+      i % 3 ? "#775498" : "#ff907e",
+    );
+  for (let i = 0; i < 20; i++) {
+    let x = 318 + i * 9,
+      h = ((i * 31) % 41) + 6;
+    box(x, 125 - h, 9, h, "#242044");
+    box(x + 4, 120 - h, 1, 7, "#242044");
+    for (let y = 129 - h; y < 123; y += 5)
+      box(x + 2, y, 4, 2, y % 3 ? "#f78684" : "#64d1dc");
+  }
+}
+function palm(x, y, k) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(k, k);
+  polygon("#171632", -4, 0, 4, 0, 10, -64, 6, -64);
+  for (let i = -3; i <= 3; i++) {
+    let a = i * 0.65;
+    for (let j = 0; j < 23; j++)
+      box(
+        7 + Math.sin(a) * j * 1.7,
+        -60 - Math.cos(a) * j * 2 + j * j * 0.065,
+        4,
+        3 + Math.floor((23 - j) / 4),
+        "#171632",
+      );
+  }
+  ctx.restore();
+}
+function car(x, y, braking) {
+  ctx.save();
+  ctx.translate(Math.round(x), y);
+  box(-52, 3, 104, 8, "#111126");
+  box(-43, -11, 14, 20, "#0d1021");
+  box(29, -11, 14, 20, "#0d1021");
+  polygon(
+    "#ff5864",
+    -46,
+    -18,
+    -34,
+    -23,
+    -23,
+    -38,
+    23,
+    -38,
+    34,
+    -23,
+    46,
+    -18,
+    44,
+    3,
+    -44,
+    3,
+  );
+  polygon("#241f40", -31, -22, -21, -35, 21, -35, 31, -22);
+  polygon("#554777", -28, -24, -21, -34, 9, -34, -12, -24);
+  box(-43, -20, 86, 5, "#c92a52");
+  box(-41, -24, 82, 3, "#ff8d78");
+  box(-46, -16, 92, 13, "#97204a");
+  box(-44, -15, 88, 9, "#321735");
+  for (let j of [-41, 21])
+    for (let i = 0; i < 3; i++)
+      box(j + i * 7, -14, 6, 6, braking ? "#fff7ae" : "#ff515c");
+  box(-44, -4, 88, 3, "#ff4258");
+  box(-11, -9, 22, 8, "#ffdfaa");
+  ctx.fillStyle = "#10132a";
+  ctx.font = "bold 7px monospace";
+  ctx.fillText("GIT", -6, -3);
+  box(-40, 1, 80, 4, "#1b1a36");
+  for (let j of [-33, 27]) box(j, 2, 6, 3, "#a3acca");
+  ctx.restore();
+}
+function paint(s, lane, slow) {
+  const race = s.phase === "race" || s.phase === "gitMerge",
+    night = s.night ?? s.refs.main === "M",
+    travel = s.distance;
+  sky(night);
+  const split = s.phase === "merge" || s.phase === "gitMerge";
+  const forked = ["fork", "switch", "return"].includes(s.phase);
+  // t is inverse depth measured down the screen. All road furniture uses
+  // the same ground contact, lateral offset and height scale at each t.
+  const ground = (t) => 126 + 144 * t;
+  const width = (t) => 13 + 201 * t;
+  const center = (t) =>
+    240 +
+    (race ? Math.sin(travel * 1.5) * 45 * Math.max(0, 1 - t / 0.74) ** 2 : 0);
+  const fork = (t) =>
+    forked ? Math.max(0, 1 - t / (0.51 + 0.48 * s.progress)) * 87 : 0;
+  const edge = (side, t, offset = 0) =>
+    center(t) +
+    side *
+      ((s.exit ? (side === 1 ? 134 * (1 - t) : 0) : fork(t)) +
+        width(t) * (1 + offset));
+  const laneCenter = (lane, t) => center(t) + (lane * width(t) * 2) / 3;
+  const path = (t) => Math.max(0, t - 0.14) * 36;
+  function road(t) {
+    const y = ground(t),
+      w = width(t),
+      x = center(t);
+    const band = Math.floor(6 / (t + 0.09) + travel * 12) % 2;
+    box(x - w - 11 * t, y, 2 * w + 22 * t + 1, 1, band ? "#ff5472" : "#ffe3cf");
+    box(x - w, y, 2 * w + 1, 1, band ? "#292841" : "#2d2d49");
+    for (const side of [-1, 1]) {
+      box(x + side * w * 0.94, y, 1 + 3 * t, 1, "#eeecfa");
+      if (band && !forked) box(x + (side * w) / 3, y, 1 + 3 * t, 1, "#c2bad5");
+    }
+  }
+  for (let j = 0; j < 144; j++) {
+    const t = j / 144;
+    if (j > 33)
+      box(
+        0,
+        126 + j,
+        480,
+        1,
+        Math.floor(5 / (t + 0.1) + travel * 12) % 2 ? "#613656" : "#532e52",
+      );
+    if (forked) {
+      // Two independent shoulders converge at the decision line.
+
+      const gap = Math.max(0, 1 - t / (0.26 + 0.38 * s.progress)) * 74;
+      const band = Math.floor(6 / (t + 0.09) + travel * 12) % 2;
+      for (const side of [-1, 1]) {
+        const shoulder = edge(side, t),
+          inner = s.exit ? 306 + side * gap * 0.71 : 240 + side * gap;
+        box(
+          Math.min(shoulder, inner),
+          126 + j,
+          Math.abs(shoulder - inner) + 1,
+          1,
+          band ? "#292841" : "#2d2d49",
+        );
+        box(
+          shoulder,
+          ground(t),
+          side * 10 * t,
+          1,
+          band ? "#ff5472" : "#ffe3cf",
+        );
+        box(
+          shoulder - side * 5 * t,
+          ground(t),
+          side * (1 + 2 * t),
+          1,
+          "#fff5e5",
+        );
+        if (gap > 0 || band)
+          box(
+            inner,
+            126 + j,
+            side * (1 + 3 * t),
+            1,
+            side < 0 ? "#63ffda" : "#ffcb6b",
+          );
+      }
+    } else road(t);
+    if (split) {
+      box(center(t) - path(t), 126 + j, path(t) * 2 + 1, 1, "#17172b");
+      for (const side of [-1, 1])
+        box(
+          center(t) + side * path(t),
+          126 + j,
+          2 + t * 2,
+          1,
+          side < 0 ? "#5affd5" : "#ffcb51",
+        );
+    }
+  }
+  for (let side of [-1, 1]) {
+    for (let i = 7; i >= 0; i--) {
+      let t = 0.95 / (1 + ((i + 8 - ((travel * 2) % 8)) % 8));
+      palm(edge(side, t, 0.55), ground(t), t * 2.45);
+    }
+    // Posts are equally spaced in world distance. Project each post onto
+    // the shoulder, then draw the continuous rail over the post tops.
+    const phase = (travel * 12) % 2;
+    for (let z = 92; z >= 4; z -= 2) {
+      const t = 6 / (z - phase) - 13 / 201;
+      if (t < 0 || t > 1) continue;
+      const scale = width(t) / 201;
+      const x = edge(side, t, 0.19),
+        y = ground(t);
+      const w = Math.max(1, Math.round(5 * scale));
+      box(x - w / 2, y - 16 * scale, w, 16 * scale, "#181633");
+      box(x - w / 2, y - 16 * scale, Math.max(1, w / 3), 15 * scale, "#926587");
+    }
+    // Project the two lips of the rail along the same curved road edge.
+    // A single polygon per strip avoids cracks between adjacent spans.
+    function strip(top, bottom, color) {
+      const points = [];
+      for (let row = 0; row <= 144; row++) {
+        const t = row / 144;
+        points.push(edge(side, t, 0.19), ground(t) - (top * width(t)) / 201);
+      }
+      for (let row = 144; row >= 0; row--) {
+        const t = row / 144;
+        points.push(edge(side, t, 0.19), ground(t) - (bottom * width(t)) / 201);
+      }
+      polygon(color, ...points);
+    }
+    strip(23, 9, "#181633");
+    strip(22, 12, "#ff6579");
+    strip(22, 16, "#faf1d9");
+  }
+  if (forked) {
+    for (let side of [-1, 1]) {
+      let x = s.exit ? (side < 0 ? 240 : 374) : 240 + side * 86,
+        c = side < 0 ? "#63ffda" : "#ffcb6b";
+      box(x - 36, 108, 3, 29, "#171832");
+      box(x + 33, 108, 3, 29, "#171832");
+      if ((s.exit && !s.lane ? -1 : s.lane) === side) {
+        polygon(c, x - 9, 74, x + 9, 74, x, 84);
+        box(x - 47, 84, 94, 32, "#ffffff");
+      }
+      box(x - 44, 87, 88, 26, c);
+      box(x - 42, 89, 84, 22, "#191833");
+      ctx.font = "bold 14px monospace";
+      ctx.fillStyle = c;
+      ctx.textAlign = "center";
+      ctx.fillText(
+        s.signs ? s.signs[side < 0 ? 0 : 1] : side < 0 ? "← main" : "feature →",
+        x,
+        105,
+      );
+      ctx.textAlign = "left";
+    }
+  }
+  let x = 240 + s.x * 108;
+  if (split) {
+    ctx.globalAlpha = 0.55;
+    car(center(0.63) + 108 * (1 - s.progress), 217, false);
+    ctx.globalAlpha = 1;
+  }
+  if (s.phase === "pit" || s.phase === "merge" || s.phase.startsWith("learn")) {
+    const destination = s.target;
+    const y = 160 + Math.min(1, s.progress) * 71;
+    const t = (y - 126) / 144,
+      back = t - 19 / 144;
+    const gx = laneCenter(destination, t),
+      farX = laneCenter(destination, back);
+    const w = width(t) * 0.3,
+      farW = width(back) * 0.3;
+    const color =
+      s.phase === "pit" || s.phase === "learnBrake" ? "#ffcf61" : "#58ffdb";
+    polygon(
+      color + "55",
+      gx - w,
+      y,
+      gx + w,
+      y,
+      farX + farW,
+      y - 19,
+      farX - farW,
+      y - 19,
+    );
+    box(gx - w, y, w * 2, 3, color);
+    ctx.textAlign = "center";
+    ctx.font = "bold 14px monospace";
+    ctx.fillStyle = color;
+    ctx.fillText(
+      s.phase === "pit"
+        ? "PIT"
+        : s.phase === "merge"
+          ? "MERGE"
+          : s.phase === "learnBrake"
+            ? "STOP"
+            : "GO",
+      gx,
+      y - 22,
+    );
+    ctx.textAlign = "left";
+  }
+  if (night)
+    for (let side of [-1, 1])
+      polygon(
+        "#ffebaa36",
+        x + side * 36,
+        220,
+        2 + center(0.1) + side * 44,
+        143,
+        center(0.1),
+        143,
+        x,
+        211,
+      );
+  if (race) {
+    let t =
+      0.045 + 0.69 * Math.pow(s.gateProgress ?? (travel % 2.6) / 2.6, 1.7);
+    let gx = laneCenter(lane, t),
+      y = ground(t),
+      w = width(t) * 0.295,
+      h = width(t) * 0.52,
+      c = slow ? "#ffcb51" : "#5affd5";
+    box(gx - w, y - h, 2 * w, h, c + "30");
+    box(gx - w, y - h, 2 * w, Math.max(2, width(t) * 0.028), c);
+    const post = Math.max(1, Math.round(width(t) * 0.028));
+    for (let side of [-1, 1]) box(gx + side * w - post / 2, y - h, post, h, c);
+    box(gx - w, y - 3, 2 * w, 3, c);
+    ctx.font = "bold 15px monospace";
+    ctx.textAlign = "center";
+    ctx.fillStyle = c;
+    box(gx - 10, y - h - 21, 20, 18, "#121926");
+    ctx.fillStyle = c;
+    ctx.fillText(["좌", "중", "우"][lane + 1], gx, y - h - 5);
+    ctx.textAlign = "left";
+  }
+  car(x, 233, s.brake > 0);
+}
+</script>
+  <script>const $ = (id) => document.getElementById(id);
+function drawGraph() {
+  const { main, feature } = s.refs,
+    mint = "#5affd5",
+    gold = "#ffcd65";
+  let g = "";
+  const line = (d, c) =>
+    (g +=
+      '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="3"/>');
+  const label = (x, y, t, c) =>
+    (g +=
+      '<text font-size="14" font-weight="bold" font-family="monospace" x="' +
+      x +
+      '" y="' +
+      y +
+      '" fill="' +
+      c +
+      '">' +
+      t +
+      "</text>");
+  function dot(x, y, t, c) {
+    g +=
+      '<circle cx="' +
+      x +
+      '" cy="' +
+      y +
+      '" r="8" fill="#13192d" stroke="' +
+      c +
+      '" stroke-width="4"/>';
+    label(x - 4, y - 16, t, c);
+  }
+  if (main !== "A") line("M22 40H130", mint);
+  if (feature === "C") {
+    line("M22 40Q55 40 65 70T130 94", gold);
+  }
+  if (main === "M") {
+    line("M130 40H229", mint);
+    line("M130 94Q176 94 185 67T229 40", gold);
+    dot(229, 40, "M", mint);
+  }
+  dot(22, 40, "A", mint);
+  if (main !== "A") dot(130, 40, "B", mint);
+  if (feature === "C") {
+    dot(130, 94, "C", gold);
+  }
+  label(main === "M" ? 244 : main !== "A" ? 147 : 40, 45, "main", mint);
+  if (feature === "A") {
+    line("M22 50V94H35", gold);
+    label(41, 99, "feature", gold);
+  }
+  if (feature === "C") label(147, 99, "feature", gold);
+  $("graph").innerHTML = g;
+  $("head").textContent = "HEAD → " + s.head;
+  const ref = s.refs[s.head];
+  $("parts").innerHTML = ["CM", "BM"]
+    .map(
+      (v, i) =>
+        '<span class="' +
+        (v.includes(ref) ? "on" : "") +
+        '">' +
+        ["전조등", "제동 강화"][i] +
+        (v.includes(ref) ? " ON" : " OFF") +
+        "</span>",
+    )
+    .join("");
+}
+const lanes = [-1, 1, 0, -1, 0, 1, 0, -1];
+let s;
+function reset(skip = false) {
+  s = {
+    phase: "",
+    head: "main",
+    refs: { main: "A" },
+    parents: { A: [] },
+    log: ["$ git status", "On branch main"],
+    lane: 0,
+    x: 0,
+    brake: 0,
+    distance: 0,
+    time: 0,
+    penalty: 0,
+    hits: 0,
+    gate: 0,
+    ttl: 0,
+  };
+  enter(skip ? "fork" : "learnRight");
+}
+function enter(phase) {
+  if (phase === "fork") window.arcade?.cue("fork");
+  if (phase === "ready") window.arcade?.cue("merge");
+  if (phase === "race") window.arcade?.cue("start");
+  if (phase === "finish") window.arcade?.cue("finish");
+  s.phase = phase;
+  s.progress = 0;
+  s.waiting = false;
+  s.brake = 0;
+  s.ttl = 0;
+  const feature = s.head === "feature";
+  s.target =
+    {
+      learnRight: 1,
+      learnCenter: 0,
+      learnBrake: 0,
+      pit: feature ? 1 : -1,
+      switch: feature ? -1 : 1,
+      return: -1,
+      merge: 0,
+    }[phase] ?? null;
+  if (["pit", "switch", "return", "fork", "ready", "race"].includes(phase))
+    s.lane = 0;
+  if (phase === "race")
+    Object.assign(s, {
+      time: 0,
+      distance: 0,
+      gate: 0,
+      hits: 0,
+      penalty: 0,
+      x: 0,
+    });
+  panel();
+}
+function instructions() {
+  const f = s.head === "feature";
+  switch (s.phase) {
+    case "learnRight":
+      return [
+        "연습 1 / 3",
+        "→ 키를 눌러 오른쪽으로 이동하세요",
+        "차는 자동으로 달립니다. 키보드 방향키를 누르거나 아래의 빛나는 버튼을 터치하세요.",
+        "오른쪽으로 한 칸 →",
+      ];
+    case "learnCenter":
+      return [
+        "연습 2 / 3",
+        "← 키로 가운데 차선으로 돌아오세요",
+        "한 번 누르면 한 칸 이동합니다. 왼쪽 끝까지 가려면 두 번 누르세요.",
+        "← 가운데로 복귀",
+      ];
+    case "learnBrake":
+      return [
+        "연습 3 / 3",
+        "↓ 키로 노란 정지선에서 멈추세요",
+        "노란색은 제동 신호입니다. 제동 버튼을 한 번 눌러 연습을 마치세요.",
+        "↓ 제동 연습",
+      ];
+    case "fork":
+      return [
+        "01 / 분기",
+        "어느 도로부터 달려 볼까요?",
+        "왼쪽 main은 브레이크, 오른쪽 feature는 전조등입니다. 두 길 모두 출발점 A에서 시작해요.",
+        "← main　또는　feature →",
+      ];
+    case "pit":
+      return [
+        s.parents.B || s.parents.C ? "04 / 두 번째 커밋" : "02 / 첫 커밋",
+        f
+          ? "오른쪽 피트에서 전조등을 장착하세요"
+          : "왼쪽 피트에서 브레이크를 강화하세요",
+        "지금 달리는 길(브랜치)은 " +
+          s.head +
+          "입니다. 노란 PIT에서 ↓로 멈추면 이 길에만 변경을 저장합니다.",
+        s.lane === s.target
+          ? "↓ 피트에서 제동"
+          : f
+            ? "오른쪽 PIT →"
+            : "← 왼쪽 PIT",
+      ];
+    case "switch":
+      return [
+        "03 / 전환",
+        f
+          ? "전조등 C 저장 완료! 왼쪽 main으로 가세요"
+          : "브레이크 B 저장 완료! 오른쪽 feature로 가세요",
+        "커밋은 작업을 저장한 지점입니다. 다른 길로 옮기면 방금 저장한 장비는 원래 길에 남습니다.",
+        f ? "← main으로 전환" : "feature로 전환 →",
+      ];
+    case "return":
+      return [
+        "05 / 복귀",
+        "전조등 C 저장 완료! 왼쪽 main으로 돌아가세요",
+        "병합 결과는 현재 브랜치에 저장됩니다. 결과를 받을 main으로 먼저 이동하세요.",
+        "← main으로 복귀",
+      ];
+    case "merge":
+      return [
+        "마지막 구간 / 병합",
+        "가운데 합류선으로 차를 옮기세요",
+        "main의 B에는 브레이크, feature의 C에는 전조등이 있습니다. 가운데로 합류하면 main에 두 변경을 모읍니다.",
+        "가운데 MERGE 통과",
+      ];
+    case "ready":
+      return [
+        "병합 완료",
+        "두 장치가 모두 켜졌어요!",
+        "main의 새 커밋 M은 B와 C를 부모로 가집니다. feature는 C에 남습니다. 이제 8개 게이트에 도전하세요.",
+        "B + C → M",
+      ];
+    case "race":
+      return [
+        "야간 레이스",
+        "게이트가 있는 차선으로 이동하세요",
+        "민트색은 그대로 통과하고 노란색은 가까워지면 ↓로 제동하세요. 놓치면 2초가 추가됩니다.",
+        "",
+      ];
+    case "finish":
+      return [
+        "완주",
+        "게이트 " + s.hits + " / 8 · 벌점 " + s.penalty + "초",
+        "출발점 A에서 갈라진 두 길을 M에서 합쳤습니다. 다른 순서로 달려도 결과가 같은지 확인해 보세요.",
+        "FINISH",
+      ];
+  }
+}
+function panel() {
+  const [step, title, hint] = instructions();
+  $("step").textContent = step;
+  $("title").textContent = title;
+  $("hint").textContent = hint;
+  $("skip").hidden = !s.phase.startsWith("learn");
+  $("log").textContent = s.log.slice(-3).join("\n");
+  const done = ["ready", "finish"].includes(s.phase);
+  for (const id of ["left", "right", "brake"]) $(id).hidden = done;
+  $("next").hidden = !done;
+  $("next").textContent =
+    s.phase === "ready" ? "야간 레이스 출발 ↵" : "다시 달리기 ↵";
+  drawGraph();
+  render();
+}
+function act(dir) {
+  if (window.historyRide?.active) return window.historyRide.act(dir);
+  const p = s.phase;
+  if (p === "ready" || p === "finish") return;
+  window.arcade?.cue(dir === 0 ? "brake" : "lane");
+  if (dir === 0) {
+    if (p === "learnBrake") {
+      enter("fork");
+      return;
+    }
+    if (p === "pit" && s.lane === s.target) s.stop = true;
+    s.brake = 0.8;
+  } else {
+    s.lane = Math.max(-1, Math.min(1, s.lane + dir));
+    s.stop = false;
+    if (p === "learnRight" && s.lane < 0) s.lane = 0;
+    if (p === "learnRight" && s.lane === 1) enter("learnCenter");
+    else if (p === "learnCenter" && s.lane === 0) enter("learnBrake");
+    else if (p === "learnBrake") s.lane = 0;
+  }
+  render();
+}
+function switchRoad() {
+  const first = s.phase === "fork";
+  if (first) {
+    s.refs.feature = "A";
+    s.log.push("$ git branch feature");
+  }
+  const destination = s.lane === 1 ? "feature" : "main";
+  if (s.head !== destination) {
+    s.head = destination;
+    s.log.push("$ git switch " + destination);
+  }
+  if (s.phase === "return") {
+    enter("merge");
+    return;
+  }
+  enter("pit");
+}
+function save() {
+  window.arcade?.cue("pass");
+  const f = s.head === "feature",
+    id = f ? "C" : "B";
+  s.parents[id] = [s.refs[s.head]];
+  s.refs[s.head] = id;
+  s.log.push('$ git commit -m "' + (f ? "lights" : "brakes") + '"');
+  s.stop = false;
+  if (s.refs.main === "B" && s.refs.feature === "C")
+    enter(f ? "return" : "merge");
+  else enter("switch");
+}
+function needsBrake() {
+  return s.gate === 2 || s.gate === 6;
+}
+function tick(dt) {
+  const p = s.phase;
+  s.x += Math.sign(s.lane - s.x) * Math.min(Math.abs(s.lane - s.x), dt * 5);
+  if (p === "ready" || p === "finish") return;
+  s.brake = Math.max(0, s.brake - dt);
+  if (p.startsWith("learn")) {
+    if (p !== "learnBrake") s.distance += dt * 0.55;
+    else s.progress = Math.min(1, s.progress + dt);
+    return;
+  }
+  const speed = s.brake ? 0.54 : 1;
+  if (p === "race") {
+    s.time += dt;
+    s.distance += dt * speed;
+    s.ttl -= dt;
+    if (s.distance >= (s.gate + 1) * 2.6) {
+      const aligned = Math.abs(s.x - lanes[s.gate]) < 0.24;
+      const ok = aligned && (!needsBrake() || s.brake > 0);
+      window.arcade?.cue(ok ? "pass" : "miss");
+      if (ok) s.hits++;
+      else s.penalty += 2;
+      s.flash = ok ? "통과!" : aligned ? "제동 필요 +2초" : "차선 이탈 +2초";
+      s.ttl = 0.75;
+      if (++s.gate === lanes.length) enter("finish");
+    }
+    return;
+  }
+  // Training never times out. Cross a checkpoint only after physical alignment.
+  if (s.progress < 1) {
+    s.progress = Math.min(1, s.progress + (dt * speed) / 3.3);
+    s.distance += dt * speed;
+  }
+  if (s.progress < 1 || s.x !== s.lane) return;
+  s.waiting = true;
+  if (p === "fork" && s.lane === 0) return;
+  if (s.target !== null && s.lane !== s.target) return;
+  if (p === "pit") {
+    if (s.stop) save();
+    return;
+  }
+  if (p === "merge") {
+    s.parents.M = [s.refs.main, s.refs.feature];
+    s.refs.main = "M";
+    s.log.push("$ git merge feature");
+    enter("ready");
+  } else switchRoad();
+}
+function render() {
+  const p = s.phase,
+    race = p === "race",
+    slow = needsBrake();
+  let banner = instructions()[3],
+    guide = "";
+  if (p === "learnBrake") guide = "brake";
+  else if (p === "fork") {
+    if (s.lane) banner = s.lane < 0 ? "main · 브레이크" : "feature · 전조등";
+  } else if (race) {
+    const remaining = (s.gate + 1) * 2.6 - s.distance;
+    banner =
+      s.ttl > 0
+        ? s.flash
+        : slow
+          ? s.brake
+            ? "제동 중"
+            : remaining < 0.62
+              ? "↓ 지금 제동"
+              : "노란 게이트 · 제동 준비"
+          : "";
+    if (slow && remaining < 0.62) guide = "brake";
+  } else if (s.target !== null) {
+    if (s.lane !== s.target) {
+      guide = s.lane < s.target ? "right" : "left";
+      if (s.waiting || p === "merge")
+        banner =
+          (guide === "left" ? "← 왼쪽으로" : "오른쪽으로 →") + " 이동하세요";
+    } else if (p === "pit") {
+      guide = s.stop ? "" : "brake";
+      if (s.stop) banner = "제동 중 · 피트 진입";
+    } else if (["switch", "return"].includes(p)) banner = "전환 중…";
+  }
+  for (const id of ["left", "right", "brake"])
+    $(id).className = id === guide ? "guide" : "";
+  $("mode").textContent = race
+    ? "GATE " + (s.gate + 1) + " / 8"
+    : p.startsWith("learn")
+      ? "연습 주행"
+      : p === "finish"
+        ? "FINISH"
+        : s.head + " @ " + s.refs[s.head];
+  $("timer").textContent =
+    race || p === "finish"
+      ? (s.time + s.penalty).toFixed(2) + " s"
+      : s.waiting
+        ? "조작 대기"
+        : p === "ready"
+          ? "MERGED"
+          : p === "learnBrake"
+            ? "제동 연습"
+            : "자동 가속";
+  $("banner").textContent = banner;
+  paint(s, lanes[s.gate], slow);
+}
+$("left").onclick = () => act(-1);
+$("right").onclick = () => act(1);
+$("brake").onclick = () => act(0);
+$("reset").onclick = () =>
+  window.historyRide?.active ? window.historyRide.reset() : reset();
+$("skip").onclick = () => reset(true);
+$("next").onclick = () =>
+  window.historyRide?.active ? window.historyRide.next() : enter("race");
+window.addEventListener("keydown", (e) => {
+  if (
+    $("details").open ||
+    ["SELECT", "INPUT"].includes(e.target?.tagName) ||
+    e.target?.closest?.("#githubForm, #audioControls") ||
+    $("importButton").disabled
+  )
+    return;
+  if (e.key.startsWith("Arrow")) e.preventDefault();
+  if (e.repeat) return;
+  if (e.key === "f") {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen?.();
+    return;
+  }
+  if (window.historyRide?.active && (e.key === " " || e.key === "Enter")) {
+    e.preventDefault();
+    window.historyRide.next();
+    return;
+  }
+  if (e.key === "Enter" && !$("next").hidden) {
+    e.preventDefault();
+    enter("race");
+    return;
+  }
+  const dir = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: 0 }[e.key];
+  if (dir !== undefined) act(dir);
+});
+window.render_game_to_text = () =>
+  window.historyRide?.active
+    ? window.historyRide.text()
+    : JSON.stringify({
+        ...s,
+        goal: $("hint").textContent,
+        cue: $("banner").textContent,
+        coordinates: "-1 left, 0 center, 1 right",
+        gateLane: lanes[s.gate],
+        needsBrake: needsBrake(),
+      });
+window.advanceTime = (ms) => {
+  if (window.historyRide?.active) return window.historyRide.advance(ms);
+  while (ms > 0) {
+    tick(Math.min(ms, 16) / 1000);
+    ms -= 16;
+  }
+  render();
+  window.arcade?.drive(s);
+};
+let prev = performance.now();
+function frame(t) {
+  if (
+    !document.hidden &&
+    !$("details").open &&
+    !$("importButton").disabled &&
+    document.activeElement !== $("repoUrl")
+  )
+    window.advanceTime(Math.max(0, Math.min(t - prev, 100)));
+  else window.arcade?.drive(null);
+  prev = t;
+  requestAnimationFrame(frame);
+}
+reset();
+requestAnimationFrame(frame);
+</script>
+  <script>window.trackCourse = {
+  "repo": "track",
+  "ref": "main",
+  "tip": "93b9eb48d3a795f7759b88d78625e2b43e1cad2b",
+  "branches": [
+    {
+      "name": "main",
+      "id": "93b9eb48d3a795f7759b88d78625e2b43e1cad2b"
+    },
+    {
+      "name": "origin/feat/git-road-trip",
+      "id": "4b84b6ee300933bfe8c30463ef3b6b78665e36a0"
+    },
+    {
+      "name": "origin/feat/github-url-course",
+      "id": "0862615ae8675c6988c1851be4d5344c8e10027d"
+    },
+    {
+      "name": "origin/main",
+      "id": "93b9eb48d3a795f7759b88d78625e2b43e1cad2b"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "901e43232c1fe6955777d78e8b4210e2356a201e",
+      "parents": [],
+      "subject": "Initial commit: bootstrap Track MVP",
+      "files": 50
+    },
+    {
+      "id": "9bf4f391f0328748f3725a9da388d17f561efbfd",
+      "parents": [
+        "901e43232c1fe6955777d78e8b4210e2356a201e"
+      ],
+      "subject": "Harden Track runtime defaults",
+      "files": 25
+    },
+    {
+      "id": "a9160714b89dc0090eff441981dbccf12d8ad085",
+      "parents": [
+        "9bf4f391f0328748f3725a9da388d17f561efbfd"
+      ],
+      "subject": "Complete TRK-031 VS Code companion scaffold",
+      "files": 18
+    },
+    {
+      "id": "cd447cbde58743d1a4ba44629f66fdaeac526b5a",
+      "parents": [
+        "a9160714b89dc0090eff441981dbccf12d8ad085"
+      ],
+      "subject": "Add generic external plan import adapter",
+      "files": 18
+    },
+    {
+      "id": "781947d6294c2af45fa492fbebb862cc965c3b2e",
+      "parents": [
+        "cd447cbde58743d1a4ba44629f66fdaeac526b5a"
+      ],
+      "subject": "Add retro telemetry surfaces and roadmap adapter foundations",
+      "files": 37
+    },
+    {
+      "id": "30f11b914f53f9315bfddf76b7f2ff4f25bf8815",
+      "parents": [
+        "781947d6294c2af45fa492fbebb862cc965c3b2e"
+      ],
+      "subject": "Complete provider adapter registry hooks",
+      "files": 14
+    },
+    {
+      "id": "8d2d33498c2871b1cbeb4774ff9d376cf341dbcd",
+      "parents": [
+        "30f11b914f53f9315bfddf76b7f2ff4f25bf8815"
+      ],
+      "subject": "Add agent operating packs for Claude Codex and Gemini",
+      "files": 21
+    },
+    {
+      "id": "51e184ac4e368ec7a35f0264c5e7d0a9a957d2c6",
+      "parents": [
+        "8d2d33498c2871b1cbeb4774ff9d376cf341dbcd"
+      ],
+      "subject": "Add installable agent pack exports",
+      "files": 12
+    },
+    {
+      "id": "f3d3aa2893739e03a1c6b7b5a94655a2b0a37dfb",
+      "parents": [
+        "51e184ac4e368ec7a35f0264c5e7d0a9a957d2c6"
+      ],
+      "subject": "Expand MCP control snapshot read surface",
+      "files": 19
+    },
+    {
+      "id": "80bc14a22a6d8ce85bd8f2427f4a917817d1b9a8",
+      "parents": [
+        "f3d3aa2893739e03a1c6b7b5a94655a2b0a37dfb"
+      ],
+      "subject": "Expand VS Code companion course view",
+      "files": 13
+    },
+    {
+      "id": "38a5e273a887e75a5a1586b4702675335c5a31e8",
+      "parents": [
+        "80bc14a22a6d8ce85bd8f2427f4a917817d1b9a8"
+      ],
+      "subject": "Add agent pack install hooks",
+      "files": 12
+    },
+    {
+      "id": "40936afb09f1050976ffe9253755a11711fe514b",
+      "parents": [
+        "38a5e273a887e75a5a1586b4702675335c5a31e8"
+      ],
+      "subject": "Add package split publishable layout baseline",
+      "files": 18
+    },
+    {
+      "id": "ab11d26a394f3813b02e58bb4ad379a409b6f6fd",
+      "parents": [
+        "40936afb09f1050976ffe9253755a11711fe514b"
+      ],
+      "subject": "Add package artifact dry run checks",
+      "files": 16
+    },
+    {
+      "id": "df67bba34ff2a211fddc9882dcc03f97aba8d9b4",
+      "parents": [
+        "ab11d26a394f3813b02e58bb4ad379a409b6f6fd"
+      ],
+      "subject": "Improve retro track map color rendering",
+      "files": 10
+    },
+    {
+      "id": "0f190643018085716706597a0a2420b6ace80c20",
+      "parents": [
+        "df67bba34ff2a211fddc9882dcc03f97aba8d9b4"
+      ],
+      "subject": "Add build artifact and worker monitor baseline",
+      "files": 26
+    },
+    {
+      "id": "496f2e5c0adbf2fba9dcee0ec1614e17aef0702e",
+      "parents": [
+        "0f190643018085716706597a0a2420b6ace80c20"
+      ],
+      "subject": "Switch package manifest to release artifacts",
+      "files": 12
+    },
+    {
+      "id": "121257a0e410e957d7c06b2090cd34c445e7eaf7",
+      "parents": [
+        "496f2e5c0adbf2fba9dcee0ec1614e17aef0702e"
+      ],
+      "subject": "Add OpenClaw Pitwall CLI surface",
+      "files": 16
+    },
+    {
+      "id": "1a52dc003198eb9ee7ca568f82928e2510116a81",
+      "parents": [
+        "121257a0e410e957d7c06b2090cd34c445e7eaf7"
+      ],
+      "subject": "Add package install smoke",
+      "files": 11
+    },
+    {
+      "id": "33f30421f9b836ef09766c94fbb3e442d8976108",
+      "parents": [
+        "1a52dc003198eb9ee7ca568f82928e2510116a81"
+      ],
+      "subject": "Add OpenClaw live capture hook",
+      "files": 19
+    },
+    {
+      "id": "b91a1e150eeed0538087614ad1194a5b2e3b9719",
+      "parents": [
+        "33f30421f9b836ef09766c94fbb3e442d8976108"
+      ],
+      "subject": "Add package publish readiness gate",
+      "files": 14
+    },
+    {
+      "id": "de39afb6cf805e72940102ff2b23f1986dd81b95",
+      "parents": [
+        "b91a1e150eeed0538087614ad1194a5b2e3b9719"
+      ],
+      "subject": "Add OpenClaw bot push hooks",
+      "files": 15
+    },
+    {
+      "id": "8a3e3ba8a808d5fe3193ca8bb7f2e2389edd02e9",
+      "parents": [
+        "de39afb6cf805e72940102ff2b23f1986dd81b95"
+      ],
+      "subject": "Add package release handoff notes",
+      "files": 14
+    },
+    {
+      "id": "6a543e77091ed0c854f2cfecfe3ca8ad046c4a39",
+      "parents": [
+        "8a3e3ba8a808d5fe3193ca8bb7f2e2389edd02e9"
+      ],
+      "subject": "Add package publish mode guard",
+      "files": 14
+    },
+    {
+      "id": "73c0ad7f2f9a6ca8aaa44b04dc7f7bd43d2b8f9a",
+      "parents": [
+        "6a543e77091ed0c854f2cfecfe3ca8ad046c4a39"
+      ],
+      "subject": "Add release candidate tag dry run",
+      "files": 14
+    },
+    {
+      "id": "df961a1037e8a29e6c38f437a256f46b226941f4",
+      "parents": [
+        "73c0ad7f2f9a6ca8aaa44b04dc7f7bd43d2b8f9a"
+      ],
+      "subject": "Lock public npm release roadmap",
+      "files": 9
+    },
+    {
+      "id": "99ec0a10e6a01f8fc41710f9991ec7c8656661af",
+      "parents": [
+        "df961a1037e8a29e6c38f437a256f46b226941f4"
+      ],
+      "subject": "Switch manifest to scoped public package",
+      "files": 13
+    },
+    {
+      "id": "a4be8690b354512663faa66202be6e45869f0ee6",
+      "parents": [
+        "99ec0a10e6a01f8fc41710f9991ec7c8656661af"
+      ],
+      "subject": "Tighten publishable RC tag gate",
+      "files": 11
+    },
+    {
+      "id": "f873a6f621448e62c8472256e8c9ed11f3bd99e5",
+      "parents": [
+        "a4be8690b354512663faa66202be6e45869f0ee6"
+      ],
+      "subject": "Add package release notes draft",
+      "files": 13
+    },
+    {
+      "id": "cedba2b3cbc7707ef17004471d81708c4e3126eb",
+      "parents": [
+        "f873a6f621448e62c8472256e8c9ed11f3bd99e5"
+      ],
+      "subject": "Record npm publish dry-run auth blocker",
+      "files": 9
+    },
+    {
+      "id": "f415013ac50dd57947084077cf71af2913cbf6a4",
+      "parents": [
+        "cedba2b3cbc7707ef17004471d81708c4e3126eb"
+      ],
+      "subject": "Add npm publish dry-run preflight",
+      "files": 10
+    },
+    {
+      "id": "ef3b8a444af21a944a8fa8c0d5d139d3243bcdee",
+      "parents": [
+        "f415013ac50dd57947084077cf71af2913cbf6a4"
+      ],
+      "subject": "Advance to public release execution",
+      "files": 7
+    },
+    {
+      "id": "38acfb0b73f5418c01f58a023adebdc4ecf44b4b",
+      "parents": [
+        "ef3b8a444af21a944a8fa8c0d5d139d3243bcdee"
+      ],
+      "subject": "Plan Track init and workflow integration",
+      "files": 11
+    },
+    {
+      "id": "8e5dc6e294f669029793dfba79c8c63eb82c3cef",
+      "parents": [
+        "38acfb0b73f5418c01f58a023adebdc4ecf44b4b"
+      ],
+      "subject": "Document Track init bootstrap strategy",
+      "files": 2
+    },
+    {
+      "id": "bbc2231769c1c3347ffb9343dbcad9c5e4ff15d2",
+      "parents": [
+        "8e5dc6e294f669029793dfba79c8c63eb82c3cef"
+      ],
+      "subject": "Add init MVP sound cues and security cleanup",
+      "files": 40
+    },
+    {
+      "id": "7d0802e9ef943152999e1d29118398b647773a91",
+      "parents": [
+        "bbc2231769c1c3347ffb9343dbcad9c5e4ff15d2"
+      ],
+      "subject": "Add bootstrap dry-run evidence adapters",
+      "files": 11
+    },
+    {
+      "id": "73da126373c3328b5a602e5d2c66ce8b1197d550",
+      "parents": [
+        "7d0802e9ef943152999e1d29118398b647773a91"
+      ],
+      "subject": "Add Track Builder guidance for missing plans",
+      "files": 15
+    },
+    {
+      "id": "de6d5ab58e7862041180f947ef0f13d12b532d95",
+      "parents": [
+        "73da126373c3328b5a602e5d2c66ce8b1197d550"
+      ],
+      "subject": "Add harness bootstrap adapter bridge",
+      "files": 9
+    },
+    {
+      "id": "42b15a8d3ad2ed78f60a811502eea01255cbfb77",
+      "parents": [
+        "de6d5ab58e7862041180f947ef0f13d12b532d95"
+      ],
+      "subject": "Add safe bootstrap write flow",
+      "files": 14
+    },
+    {
+      "id": "77bf9b16dd6e380b7f56d8ca41a622ca8ca59dac",
+      "parents": [
+        "42b15a8d3ad2ed78f60a811502eea01255cbfb77"
+      ],
+      "subject": "Add orchestration contract and clean UAT",
+      "files": 24
+    },
+    {
+      "id": "cb577e83c2e5d8661613020db00d9542e16e991b",
+      "parents": [
+        "77bf9b16dd6e380b7f56d8ca41a622ca8ca59dac"
+      ],
+      "subject": "Add Korean CLI localization MVP",
+      "files": 24
+    },
+    {
+      "id": "333d7f6bd470aaa9633dd8fc239ad07d24df2a33",
+      "parents": [
+        "cb577e83c2e5d8661613020db00d9542e16e991b"
+      ],
+      "subject": "Add Merge Run driving tutorial and Git history racing engine",
+      "files": 17
+    },
+    {
+      "id": "4b84b6ee300933bfe8c30463ef3b6b78665e36a0",
+      "parents": [
+        "333d7f6bd470aaa9633dd8fc239ad07d24df2a33"
+      ],
+      "subject": "Drive local repositories with branch exits, course comparison and commit signs",
+      "files": 13
+    },
+    {
+      "id": "bfd858bd21b350bfd0511e277988a9b7b1a96c19",
+      "parents": [
+        "cb577e83c2e5d8661613020db00d9542e16e991b",
+        "4b84b6ee300933bfe8c30463ef3b6b78665e36a0"
+      ],
+      "subject": "Merge pull request #1 from redsunjin/feat/git-road-trip",
+      "files": null
+    },
+    {
+      "id": "0862615ae8675c6988c1851be4d5344c8e10027d",
+      "parents": [
+        "bfd858bd21b350bfd0511e277988a9b7b1a96c19"
+      ],
+      "subject": "Generate playable Merge Run courses from public GitHub URLs",
+      "files": 12
+    },
+    {
+      "id": "93b9eb48d3a795f7759b88d78625e2b43e1cad2b",
+      "parents": [
+        "bfd858bd21b350bfd0511e277988a9b7b1a96c19",
+        "0862615ae8675c6988c1851be4d5344c8e10027d"
+      ],
+      "subject": "Merge pull request #2 from redsunjin/feat/github-url-course",
+      "files": null
+    }
+  ]
+};
+</script>
+  <script>// All routes share one DAG. Following the first parent backwards defines
+// the through road. Side roads are real parent-to-child edges.
+function prepareMap(course) {
+  const byId = new Map(
+    course.nodes.map((node, index) => [
+      node.id,
+      { ...node, index, children: [], lane: -1 },
+    ]),
+  );
+  for (const node of byId.values())
+    for (const id of node.parents) byId.get(id).children.push(node.id);
+  const refs = [{ id: course.tip, name: course.ref }];
+  for (const b of course.branches || []) {
+    if (!byId.has(b.id) || refs.some((x) => x.name === b.name && x.id === b.id))
+      continue;
+    if (
+      b.name.startsWith("origin/") &&
+      refs.some((x) => x.name === b.name.slice(7) && x.id === b.id)
+    )
+      continue;
+    refs.push(b);
+  }
+  // Allocate the base lane first, then the remaining continuous first-parent runs.
+  let lanes = 0;
+  for (const tip of [course.tip, ...course.nodes.map((n) => n.id).reverse()]) {
+    let n = byId.get(tip);
+    if (n.lane >= 0) continue;
+    const path = [];
+    while (n && n.lane < 0) {
+      path.push(n);
+      n = byId.get(n.parents[0]);
+    }
+    const lane = lanes++;
+    for (const point of path) point.lane = lane;
+  }
+  const forks = [...byId.values()].filter((n) => n.children.length > 1).length;
+  const merges = course.nodes.filter((n) => n.parents.length > 1).length;
+  const stats = refs.map((branch) => {
+    const road = [];
+    for (let n = byId.get(branch.id); n; n = byId.get(n.parents[0]))
+      road.push(n.id);
+    road.reverse();
+    return {
+      ...branch,
+      road,
+      mergeCount: road.filter((id) => byId.get(id).parents.length > 1).length,
+    };
+  });
+  const labels = new Map();
+  for (const b of stats)
+    for (let i = b.road.length - 1; i >= 0; i--) {
+      const id = b.road[i];
+      if (labels.has(id)) break;
+      labels.set(id, b.name);
+    }
+  return { byId, forks, merges, stats, lanes, labels };
+}
+function drawMap(map, road, r) {
+  const { byId, lanes } = map;
+  const xy = (id) => {
+    const n = byId.get(id);
+    return [
+      10 + (n.index * 980) / Math.max(1, byId.size - 1),
+      lanes === 1 ? 37 : 13 + (48 * n.lane) / (lanes - 1),
+    ];
+  };
+  function path(ids, color, width) {
+    if (!ids.length) return "";
+    return (
+      '<polyline points="' +
+      ids.map((id) => xy(id).join(",")).join(" ") +
+      '" fill="none" stroke="' +
+      color +
+      '" stroke-width="' +
+      width +
+      '"/>'
+    );
+  }
+  let art = "";
+  for (const n of byId.values())
+    for (const parent of n.parents) art += path([parent, n.id], "#7783a7", 2);
+  art += path(road, "#6b8cfe", 3);
+  for (const trip of r.excursions) art += path(trip, "#4afad1", 4);
+  art += path(r.trail, "#4afad1", 4);
+  for (const n of byId.values()) {
+    const [x, y] = xy(n.id);
+    const milestone =
+      n.tag || n.parents.length > 1 || !n.parents.length || !n.children.length;
+    art +=
+      '<circle cx="' +
+      x +
+      '" cy="' +
+      y +
+      '" r="' +
+      (milestone ? 5 : 2.7) +
+      '" fill="' +
+      (milestone ? "#ffcc6a" : "#acbbe7") +
+      '"/>';
+  }
+  const [x, y] = xy(r.id);
+  $("overview").innerHTML =
+    art +
+    '<circle cx="' +
+    x +
+    '" cy="' +
+    y +
+    '" r="9" stroke="white" stroke-width="3" fill="#f84564"/>';
+  const pos = road.indexOf(r.id);
+  $("position").textContent =
+    (pos < 0 ? "출구 주행" : "본선 " + (pos + 1) + " / " + road.length) +
+    " · " +
+    r.id.slice(0, 7) +
+    " · 전체 " +
+    byId.size +
+    "개";
+}
+
+function courseKey(course, branch) {
+  return course.source === "github"
+    ? "track:github:" + branch.road[0] + ":" + branch.id
+    : "track:time:" + branch.id;
+}
+</script>
+  <script>// All course metadata comes from a local snapshot. Never evaluate commit text.
+function makeHistoryRide(course, index = 0) {
+  const map = prepareMap(course);
+  const { byId, forks, merges, stats, labels } = map;
+  const branch = stats[index],
+    road = branch.road;
+  const through = new Map(road.map((id, i) => [id, road[i + 1]]));
+  const root = road[0];
+  const key = courseKey(course, branch);
+  const best = () => {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  };
+  const nameOf = (id) =>
+    through.has(id) ? branch.name : labels.get(id) || "분기 " + id.slice(0, 7);
+  const count = byId.size,
+    short = (id) => id.slice(0, 7);
+  const controls = ["left", "brake", "right"];
+  const bars = course.nodes.map(
+    (n) =>
+      '<i class="' +
+      (n.parents.length > 1 ? "join" : n.files >= 20 ? "slow" : "") +
+      '"></i>',
+  );
+  function strip() {
+    const items = bars.slice();
+    for (const id of [...r.trail, ...r.excursions.flat()])
+      items[byId.get(id).index] = '<i class="passed"></i>';
+    if (r.phase === "gate") items[current().index] = '<i class="now"></i>';
+    $("strip").innerHTML = items.join("");
+  }
+  let r;
+  const current = () => byId.get(r.id);
+  const choices = () => [r.choices[0], r.choices[1 + r.page]];
+  function start() {
+    r = {
+      phase: "start",
+      id: root,
+      choices: [],
+      detour: false,
+      page: 0,
+      trail: [],
+      excursions: [],
+      time: 0,
+      penalty: 0,
+      hits: 0,
+      distance: 0,
+      progress: 0,
+      x: 0,
+      lane: 0,
+      brake: 0,
+      paused: false,
+      flash: "",
+      ttl: 0,
+    };
+    panel();
+  }
+  function aim(id) {
+    const n = byId.get(id);
+    r.id = id;
+    r.progress = 0;
+    r.phase = "gate";
+    r.brake = 0;
+    r.merge = n.parents.length > 1;
+    r.target = r.merge ? 0 : (parseInt(id.slice(0, 6), 16) % 3) - 1;
+    r.slow = r.merge || n.files >= 20;
+    panel();
+  }
+  const firstExit = road.find((id) =>
+    byId.get(id).children.some((child) => child !== through.get(id)),
+  );
+  function jump() {
+    if (!firstExit) return;
+    start();
+    r.id = firstExit;
+    r.trail = [firstExit];
+    r.detour = true;
+    r.practice = true;
+    proceed();
+  }
+  function finish() {
+    window.arcade?.cue("finish");
+    r.phase = "finish";
+    const elapsed = (r.time + r.penalty).toFixed(2);
+    if (!r.detour && (!best() || Number(best()) > Number(elapsed))) {
+      try {
+        localStorage.setItem(key, elapsed);
+      } catch {}
+    }
+    panel();
+  }
+  function proceed() {
+    const id = r.id,
+      children = current().children.slice();
+    const straight = through.has(id) ? through.get(id) : children[0];
+    const exits = children.filter((child) => child !== straight);
+    if (!exits.length) {
+      if (straight) return aim(straight);
+      if (id === branch.id) return finish();
+      r.phase = "pitStop";
+      panel();
+      return;
+    }
+    r.choices = [straight, ...exits];
+    r.page = 0;
+    window.arcade?.cue("fork");
+    r.phase = "junction";
+    r.progress = 0;
+    r.lane = 0;
+    r.brake = 0;
+    r.ttl = 0;
+    panel();
+  }
+  function next(countdown = false) {
+    if (r.phase === "start" || r.phase === "finish") {
+      start();
+      aim(root);
+      window.arcade?.cue(countdown ? "tick" : "start");
+      return;
+    }
+    if (r.phase === "pitStop") {
+      r.excursions.push(r.trail.slice(r.returnAt - 1));
+      r.trail.length = r.returnAt;
+      r.id = r.trail.at(-1);
+      r.lane = 0;
+      r.x = 0;
+      r.ttl = 0;
+      const nextId = through.get(r.id);
+      if (nextId) aim(nextId);
+      else finish();
+      return;
+    }
+    if (r.phase === "junction" && r.choices.length > 2) {
+      r.page = (r.page + 1) % (r.choices.length - 1);
+      r.lane = 0;
+      r.progress = 0;
+    } else r.paused = !r.paused;
+    panel();
+  }
+  function act(dir) {
+    if (r.paused || !["junction", "gate"].includes(r.phase)) return;
+    window.arcade?.cue(dir === 0 ? "brake" : "lane");
+    if (dir === 0) r.brake = 0.85;
+    else r.lane = Math.max(-1, Math.min(1, r.lane + dir));
+    paintRide();
+  }
+  function tick(dt) {
+    if (r.paused || !["junction", "gate"].includes(r.phase)) return;
+    if (r.countdown > 0) {
+      const before = Math.ceil(r.countdown);
+      r.countdown = Math.max(0, r.countdown - dt);
+      if (before !== Math.ceil(r.countdown))
+        window.arcade?.cue(r.countdown ? "tick" : "start");
+      return;
+    }
+    r.x += Math.sign(r.lane - r.x) * Math.min(Math.abs(r.lane - r.x), dt * 5);
+    r.brake = Math.max(0, r.brake - dt);
+    if (r.phase === "junction") {
+      if (r.progress < 1) {
+        r.progress = Math.min(1, r.progress + dt / 4);
+        r.distance += dt;
+      }
+      if (r.progress === 1 && r.x === r.lane) {
+        const exit = r.lane > 0;
+        if (exit && through.has(r.id)) {
+          r.returnAt = r.trail.length;
+          r.detour = true;
+        }
+        const selected = choices()[exit ? 1 : 0];
+        if (selected) aim(selected);
+        else finish();
+      }
+      return;
+    }
+    r.time += dt;
+    r.ttl -= dt;
+    const speed = r.brake ? 0.55 : 1;
+    r.distance += dt * speed;
+    r.progress += (dt * speed) / 2.6;
+    if (r.progress < 1) return;
+    const aligned = Math.abs(r.x - r.target) < 0.25;
+    const hit = aligned && (!r.slow || r.brake > 0);
+    window.arcade?.cue(hit ? (r.merge ? "merge" : "pass") : "miss");
+    if (hit) r.hits++;
+    else r.penalty += 2;
+    r.flash = hit ? "통과!" : aligned ? "제동 필요 +2초" : "차선 이탈 +2초";
+    r.ttl = 0.55;
+    r.trail.push(r.id);
+    r.passed = (r.passed || 0) + 1;
+    proceed();
+  }
+  function graph() {
+    const node = current(),
+      svg = $("graph");
+    // Draw the actual parent and child edges, including the unchosen side of a merge.
+    const incoming = node.parents,
+      outgoing =
+        r.phase === "junction" ? choices().filter(Boolean) : node.children;
+    let html = "";
+    function dot(x, y, id, color) {
+      html +=
+        '<circle cx="' +
+        x +
+        '" cy="' +
+        y +
+        '" r="6" fill="' +
+        color +
+        '"/><text text-anchor="middle" x="' +
+        x +
+        '" y="' +
+        (y + 19) +
+        '" fill="' +
+        color +
+        '" font-size="12" font-family="monospace">' +
+        short(id) +
+        "</text>";
+    }
+    function links(ids, x) {
+      ids.slice(0, 3).forEach((id, i) => {
+        const y =
+          ids.length === 1 ? 51 : 12 + i * (76 / Math.min(2, ids.length - 1));
+        const color = r.trail.includes(id)
+          ? "#5affd5"
+          : i === 0
+            ? "#b0c3e6"
+            : "#ffcd65";
+        html +=
+          '<path d="M144 51 L' +
+          x +
+          " " +
+          y +
+          '" stroke="' +
+          color +
+          '" stroke-width="2"/>';
+        dot(x, y, id, color);
+      });
+    }
+    if (r.phase === "junction" && !r.trail.length) {
+      for (const [i, id] of outgoing.entries())
+        dot(144, 25 + 50 * i, id, "#ffcd65");
+    } else {
+      links(incoming, 42);
+      links(outgoing, 246);
+      dot(144, 51, node.id, "#5affd5");
+    }
+    svg.innerHTML = html;
+  }
+  function panel() {
+    const n = current(),
+      fork = r.phase === "junction",
+      home = r.phase === "start",
+      done = r.phase === "finish";
+    const pit = r.phase === "pitStop";
+    const show = home || done || pit;
+    $("skip").hidden = true;
+    $("jump").hidden = !firstExit || !show || pit;
+    $("head").textContent = branch.name + " · " + short(branch.id);
+    $("mode").textContent = home
+      ? "TRACK / " + count + " 커밋"
+      : done
+        ? "FINISH"
+        : fork
+          ? "분기 선택"
+          : "GATE " +
+            ((r.passed || 0) + 1) +
+            (r.detour ? "" : " / " + road.length);
+    $("step").textContent = home
+      ? (course.repo || "track") + " / " + branch.name
+      : done
+        ? "FINISH · " + short(branch.id)
+        : fork
+          ? "경로 선택 · " + (r.choices.length - 1) + "개 출구"
+          : short(n.id) +
+            " · " +
+            (r.merge
+              ? n.parents.length + "개 부모 병합"
+              : n.files === null
+                ? "GitHub 커밋"
+                : n.files + "개 파일 변경");
+    $("parts").innerHTML =
+      "<span>분기 " + forks + "</span><span>병합 " + merges + "</span>";
+    $("terminal").textContent = "COMMIT";
+    $("log").textContent = short(n.id) + "\n" + n.subject;
+    let title, hint;
+    if (pit) {
+      title = "미병합 브랜치 끝 · " + nameOf(n.id);
+      hint =
+        "여기서 본선으로 연결된 병합 기록이 없습니다. 출구로 돌아가 본선 주행을 이어가세요.";
+    } else if (home) {
+      title = branch.name + " 본선 · " + road.length + "개 게이트";
+      hint =
+        (forks || merges || count > road.length
+          ? "본선은 직진, 출구는 →입니다."
+          : "이 이력은 갈림길 없이 이어집니다.") +
+        " ← → 로 차선을 맞추고 노란 게이트 직전에 ↓를 누르세요.";
+    } else if (done) {
+      title =
+        (r.practice ? "출구 연습 완료! " : "완주! ") +
+        r.hits +
+        " / " +
+        (r.passed || 0) +
+        " 게이트 통과";
+      hint =
+        "전체 " +
+        count +
+        "개 중 " +
+        (r.passed || 0) +
+        "개 커밋을 지났습니다. 벌점 " +
+        r.penalty +
+        "초가 기록에 포함됐습니다.";
+    } else if (fork) {
+      const [direct, exit] = choices();
+      title =
+        "직진 " + (direct ? nameOf(direct) : "결승선") + " · → " + nameOf(exit);
+      hint =
+        "출구 " +
+        (r.page + 1) +
+        " / " +
+        (r.choices.length - 1) +
+        " · " +
+        short(exit) +
+        " " +
+        byId.get(exit).subject;
+    } else {
+      title = r.merge
+        ? "병합 지점 · 가운데에서 제동하세요"
+        : (r.slow ? "노란 게이트" : "민트 게이트") +
+          " · " +
+          ["왼쪽", "가운데", "오른쪽"][r.target + 1] +
+          " 차선";
+      hint = r.paused
+        ? "일시 정지 중입니다. 계속을 누르면 같은 위치에서 출발합니다."
+        : r.merge
+          ? "부모 커밋 " +
+            n.parents.map(short).join(" + ") +
+            "의 이력이 이곳에서 합쳐집니다."
+          : r.slow
+            ? "파일 20개 이상 변경 · 게이트에 가까워지면 ↓로 제동하세요."
+            : "차선을 맞추고 그대로 통과하세요. 게이트를 놓치면 2초가 추가됩니다.";
+    }
+    $("title").textContent = title;
+    $("hint").textContent = hint;
+    for (const id of controls) $(id).hidden = show;
+    $("next").hidden = false;
+    $("next").textContent = pit
+      ? "본선 복귀 ↵"
+      : home
+        ? "실제 코스 출발 ↵"
+        : done
+          ? "다시 달리기 ↵"
+          : fork && r.choices.length > 2
+            ? "다른 길"
+            : r.paused
+              ? "계속"
+              : "정지";
+    $("sign").hidden = fork;
+    const mark =
+      n.tag ||
+      (!n.parents.length
+        ? "출발점"
+        : n.id === branch.id
+          ? "결승점"
+          : n.parents.length > 1
+            ? "병합"
+            : !n.children.length
+              ? "종점"
+              : (n.index + 1) % 10 === 0
+                ? "마일스톤 " + (n.index + 1)
+                : "커밋");
+    $("badge").textContent = mark + " · " + short(n.id);
+    $("message").textContent = n.subject || "(제목 없음)";
+    drawMap(map, road, r);
+    graph();
+    strip();
+    paintRide();
+  }
+  function paintRide() {
+    const fork = r.phase === "junction",
+      gate = r.phase === "gate",
+      home = r.phase === "start";
+    const near = r.progress > 0.77;
+    let cue = "",
+      guide = "";
+    if (r.countdown > 0 && !r.paused)
+      cue = "출발까지 " + Math.ceil(r.countdown) + "초";
+    else if (r.phase === "pitStop") cue = "PIT · 미병합";
+    else if (r.paused) cue = "일시 정지";
+    else if (fork)
+      cue =
+        (r.lane > 0 ? "출구 진입 →" : "직진 · → 출구") +
+        " " +
+        Math.ceil(4 * (1 - r.progress)) +
+        "s";
+    else if (gate) {
+      if (r.lane !== r.target) guide = r.lane < r.target ? "right" : "left";
+      else if (r.slow && near) guide = "brake";
+      cue =
+        r.ttl > 0
+          ? r.flash
+          : r.slow && near
+            ? r.brake
+              ? "제동 중"
+              : "↓ 지금 제동"
+            : ["← 왼쪽", "가운데", "오른쪽 →"][r.target + 1];
+    } else cue = home ? short(root) + " → " + short(branch.id) : "FINISH";
+    $("banner").textContent = cue;
+    $("timer").textContent = home
+      ? "GIT HISTORY"
+      : (r.time + r.penalty).toFixed(2) + " s";
+    for (const id of controls) $(id).className = id === guide ? "guide" : "";
+
+    paint(
+      {
+        phase: fork ? "fork" : gate ? (r.merge ? "gitMerge" : "race") : "idle",
+        x: r.x,
+        brake: r.brake,
+        progress: r.progress,
+        gateProgress: r.progress,
+        distance: r.distance,
+        night: current().index >= count * 0.65,
+        exit: fork,
+        signs: fork ? [choices()[0] ? "↑ 직진" : "FINISH", "출구 →"] : null,
+      },
+      r.target,
+      r.slow,
+    );
+  }
+  return {
+    launch() {
+      next(true);
+      r.countdown = 3;
+      paintRide();
+    },
+    active: false,
+    ref: branch.name,
+    jump,
+    reset: start,
+    next,
+    act,
+    text: () =>
+      JSON.stringify({
+        ...r,
+        course: branch.name,
+        tip: branch.id,
+        choices: choices(),
+        cue: $("banner").textContent,
+      }),
+    advance(ms) {
+      while (ms > 0) {
+        tick(Math.min(16, ms) / 1000);
+        ms -= 16;
+      }
+      paintRide();
+      window.arcade?.drive(r);
+    },
+  };
+}
+window.historyRide = makeHistoryRide(window.trackCourse);
+function selectRide(history) {
+  window.historyRide.active = history;
+  $("githubBox").hidden = !history;
+  $("strip").hidden = !history;
+  $("atlas").hidden = $("routes").hidden = !history;
+  if (!history) $("sign").hidden = true;
+  $("history").setAttribute("aria-pressed", String(history));
+  $("practice").setAttribute("aria-pressed", String(!history));
+  $("source").textContent = history
+    ? (window.trackCourse.repo || "track") + " / " + window.historyRide.ref
+    : "Git 튜토리얼";
+  $("notice").textContent = history
+    ? window.trackCourse.source === "github"
+      ? "GitHub 공개 이력 · 읽기 전용"
+      : "로컬 Git 기록 · 실제 저장소는 변경되지 않습니다"
+    : "모의 저장소 · 실제 Git은 변경되지 않습니다";
+  $("keys").textContent = history
+    ? "← → 차선 이동 · ↓ 제동 · Enter 출발 / 정지"
+    : "자동 가속 · ← → 한 칸씩 이동 · ↓ 제동 · F 전체 화면";
+  if (history) window.historyRide.reset();
+  else {
+    $("terminal").textContent = "TERMINAL";
+    reset();
+  }
+}
+$("history").onclick = () => selectRide(true);
+$("practice").onclick = () => selectRide(false);
+selectRide(true);
+</script>
+  <script>let catalog = prepareMap(window.trackCourse).stats;
+const picker = $("branch");
+catalog.forEach((b, i) => picker.add(new Option(b.name, i)));
+picker.onchange = () => {
+  window.historyRide = makeHistoryRide(
+    window.trackCourse,
+    picker.selectedIndex,
+  );
+  selectRide(true);
+};
+function details(title) {
+  const body = $("detailBody");
+  $("detailTitle").textContent = title;
+  body.replaceChildren();
+  $("details").showModal();
+  return body;
+}
+function append(parent, tag, text) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  parent.append(el);
+  return el;
+}
+$("compare").onclick = () => {
+  const body = details("브랜치별 코스 비교");
+  const table = append(body, "table", "");
+  const header = table.insertRow();
+  for (const name of ["본선", "게이트", "병합", "최고 기록"])
+    append(header, "th", name);
+  catalog.forEach((b, i) => {
+    const row = table.insertRow();
+    const btn = append(row.insertCell(), "button", b.name);
+    if (picker.selectedIndex === i) btn.style.color = "#5affd5";
+    btn.onclick = () => {
+      $("details").close();
+      picker.selectedIndex = i;
+      picker.onchange();
+    };
+    row.insertCell().textContent = b.road.length;
+    row.insertCell().textContent = b.mergeCount;
+    let best;
+    try {
+      best = localStorage.getItem(courseKey(window.trackCourse, b));
+    } catch {}
+    row.insertCell().textContent = best ? best + "s" : "—";
+  });
+  append(
+    body,
+    "p",
+    "첫 번째 부모를 잇는 본선 기준입니다. 출구를 이용하지 않은 완주 기록만 이 브라우저에 저장합니다. 브랜치를 누르면 해당 코스로 다시 시작합니다.",
+  );
+};
+$("personal").onclick = () => {
+  const body = details("GitHub 코스로 달리기");
+  append(
+    body,
+    "p",
+    "공개 저장소 주소 또는 owner/repo를 입력하고 Enter를 누르세요. 로그인 없이 브라우저가 GitHub에서 직접 읽습니다. 생성 후 3초 동안 정지 버튼으로 출발을 미룰 수 있습니다.",
+  );
+  append(
+    body,
+    "p",
+    "기본 브랜치 최근 최대 300개, 브랜치와 태그 각 100개, 연결을 위한 추가 브랜치 최대 3개에서 각 100개 커밋을 조회합니다. 시작점과 연결된 구간만 사용합니다. 제동 구간은 병합 지점입니다.",
+  );
+  append(
+    body,
+    "p",
+    "비공개 저장소는 주소로 열 수 없습니다. 로컬 코스 생성 기능은 기존대로 사용할 수 있습니다.",
+  );
+};
+$("jump").onclick = () => window.historyRide.jump();
+</script>
+  <script>// Public metadata only. Never request an arbitrary supplied URL or run repository code.
+function githubRepo(input) {
+  const invalid = () =>
+    new Error(
+      "공개 GitHub 저장소 주소를 입력하세요. 예: https://github.com/redsunjin/track",
+    );
+  let url;
+  const value = input.trim();
+  try {
+    url = new URL(
+      /^https?:\/\//i.test(value)
+        ? value
+        : "https://" +
+            (/^(www\.)?github\.com\//i.test(value)
+              ? value
+              : "github.com/" + value),
+    );
+  } catch {
+    throw invalid();
+  }
+  if (
+    !["github.com", "www.github.com"].includes(url.hostname) ||
+    url.username ||
+    url.password ||
+    url.port
+  )
+    throw invalid();
+  const match = url.pathname.match(/^\/([a-zA-Z0-9-]+)\/([a-zA-Z0-9_.-]+)\/?$/);
+  if (!match) throw invalid();
+  const repo = match[2].replace(/\.git$/i, "");
+  if (!repo || /^\.+$/.test(repo)) throw invalid();
+  return match[1] + "/" + repo;
+}
+
+function githubGraph(repo, ref, tip, commits, branches, tags, limited) {
+  const sha = /^[0-9a-f]{40}$/;
+  const records = new Map();
+  const tagged = new Map(tags.map((t) => [t.commit.sha, t.name]));
+  for (const row of commits) {
+    if (
+      !sha.test(row.sha) ||
+      !Array.isArray(row.parents) ||
+      row.parents.some((p) => !sha.test(p.sha))
+    )
+      throw Error("커밋 ID를 확인할 수 없습니다.");
+    records.set(row.sha, {
+      id: row.sha,
+      parents: row.parents.map((p) => p.sha),
+      subject: row.commit.message.split(/\r?\n/, 1)[0].slice(0, 180),
+      tag: tagged.get(row.sha),
+      files: null,
+    });
+  }
+  if (!records.has(tip))
+    throw Error("기본 브랜치가 변경되었습니다. 다시 시도하세요.");
+  // GitHub returns commits in date order. Sort by parentage before drawing,
+  // and never promote a second parent when the first is outside the window.
+  const ordered = [],
+    seen = new Set(),
+    pending = new Set();
+  function visit(node) {
+    if (seen.has(node.id)) return;
+    if (pending.has(node.id)) throw Error("커밋 이력이 올바르지 않습니다.");
+    pending.add(node.id);
+    for (const parent of node.parents)
+      if (records.has(parent)) visit(records.get(parent));
+    pending.delete(node.id);
+    seen.add(node.id);
+    ordered.push(node);
+  }
+  for (const n of records.values()) visit(n);
+  let root = records.get(tip);
+  while (records.has(root.parents[0])) root = records.get(root.parents[0]);
+  const included = new Set([root.id]);
+  const nodes = [];
+  for (const n of ordered) {
+    if (n.id !== root.id && !included.has(n.parents[0])) continue;
+    included.add(n.id);
+    const parents = n.parents.filter((p) => included.has(p));
+    if (parents.length < n.parents.length) limited = true;
+    nodes.push({ ...n, parents });
+  }
+  const connected = branches.filter((b) => included.has(b.id));
+  return {
+    repo,
+    ref,
+    tip,
+    source: "github",
+    limited: limited || connected.length < branches.length,
+    branches: connected,
+    nodes,
+  };
+}
+
+async function loadGithubCourse(input, signal, status, request = fetch) {
+  const repo = githubRepo(input);
+  const base = "https://api.github.com/repos/" + repo;
+  async function get(path) {
+    const res = await request(base + path, {
+      signal,
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+    });
+    if (res.status === 404)
+      throw Error("저장소를 찾을 수 없습니다. 주소와 공개 여부를 확인하세요.");
+    if (res.status === 409) throw Error("커밋이 없는 저장소입니다.");
+    if (res.status === 403 || res.status === 429)
+      throw Error("GitHub 요청이 제한됐습니다. 잠시 후 다시 시도하세요.");
+    if (!res.ok)
+      throw Error("GitHub 응답 오류 (" + res.status + "). 다시 시도하세요.");
+    return res.json();
+  }
+  status("저장소 확인 중…");
+  const metadata = await get("");
+  const ref = metadata.default_branch;
+  if (!ref || metadata.private) throw Error("공개 저장소만 지원합니다.");
+  const branches = [],
+    commits = new Map();
+  let limited = false;
+  async function pageOf(id, page) {
+    const pageRows = await get(
+      "/commits?per_page=100&sha=" + encodeURIComponent(id) + "&page=" + page,
+    );
+    if (!Array.isArray(pageRows) || (!pageRows.length && page === 1))
+      throw Error("주행할 커밋이 없습니다.");
+    for (const row of pageRows) commits.set(row.sha, row);
+    return pageRows;
+  }
+  status(ref + " 커밋을 읽는 중…");
+  let rows = await pageOf(ref, 1);
+  const tip = rows[0].sha;
+  for (let page = 2; rows.length === 100 && page <= 3; page++) {
+    status(commits.size + "개 커밋 확인 · 이전 이력 로딩 중…");
+    rows = await pageOf(tip, page);
+  }
+  status("브랜치와 마일스톤 확인 중…");
+  // Additional metadata should not prevent driving the default branch.
+  let tags = [];
+  try {
+    const heads = await get("/branches?per_page=100");
+    if (heads.length === 100) limited = true;
+    for (const b of heads)
+      if (b.name !== ref) branches.push({ name: b.name, id: b.commit.sha });
+    const extra = [...new Set(branches.map((b) => b.id))].filter(
+      (id) => !commits.has(id),
+    );
+    for (const id of extra.slice(0, 3)) {
+      status("브랜치 출구 연결 중…");
+      await pageOf(id, 1);
+    }
+    tags = await get("/tags?per_page=100");
+    if (tags.length === 100) limited = true;
+  } catch (error) {
+    if (signal.aborted) throw error;
+    limited = true;
+  }
+  return githubGraph(
+    metadata.full_name || repo,
+    ref,
+    tip,
+    [...commits.values()],
+    branches,
+    tags,
+    limited,
+  );
+}
+</script>
+  <script>const offlineCourse = window.trackCourse;
+let loading;
+function installCourse(course) {
+  const ride = makeHistoryRide(course);
+  const next = prepareMap(course).stats;
+  window.trackCourse = course;
+  window.historyRide = ride;
+  catalog = next;
+  picker.replaceChildren(...catalog.map((b, i) => new Option(b.name, i)));
+  selectRide(true);
+  $("offline").hidden = course === offlineCourse;
+}
+function report(text, error = false) {
+  $("loadStatus").textContent = text;
+  $("loadStatus").className = error ? "problem" : "";
+}
+$("offline").onclick = () => {
+  installCourse(offlineCourse);
+  $("repoUrl").value = "";
+  report("기본 코스로 돌아왔습니다.");
+};
+$("cancelLoad").onclick = () => loading?.abort();
+$("githubForm").onsubmit = async (event) => {
+  event.preventDefault();
+  if (loading) return;
+  const controller = new AbortController();
+  loading = controller;
+  let timeout = false;
+  const timer = setTimeout(() => {
+    timeout = true;
+    controller.abort();
+  }, 35000);
+  $("cancelLoad").hidden = false;
+  $("importButton").disabled = true;
+  $("repoUrl").readOnly = true;
+  $("routes").inert = true;
+  $("practice").disabled = true;
+  $("offline").disabled = true;
+  $("repoUrl").blur();
+  try {
+    const course = await loadGithubCourse(
+      $("repoUrl").value,
+      controller.signal,
+      report,
+    );
+    if (controller.signal.aborted) throw Error();
+    installCourse(course);
+    $("repoUrl").value = "https://github.com/" + course.repo;
+    report(
+      (course.limited ? "일부 이력 · " : "") +
+        course.nodes.length +
+        "개 커밋 · " +
+        catalog.length +
+        "개 브랜치 · 병합 지점에서 ↓ 제동",
+    );
+    window.historyRide.launch();
+    if (innerWidth < 700)
+      document.querySelector(".view").scrollIntoView({ block: "start" });
+  } catch (e) {
+    report(
+      controller.signal.aborted
+        ? timeout
+          ? "시간이 초과됐습니다. 다시 시도하세요."
+          : "불러오기를 취소했습니다."
+        : e instanceof TypeError
+          ? "GitHub에 연결하지 못했습니다. 연결 상태를 확인하세요."
+          : e.message,
+      true,
+    );
+  } finally {
+    clearTimeout(timer);
+    loading = null;
+    $("cancelLoad").hidden = true;
+    $("importButton").disabled = false;
+    $("repoUrl").readOnly = false;
+    $("routes").inert = false;
+    $("practice").disabled = false;
+    $("offline").disabled = false;
+  }
+};
+</script>
+</html>
