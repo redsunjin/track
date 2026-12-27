@@ -317,11 +317,12 @@ h3 {
 <script id="data" type="application/json">${payload}</script>
 <script>
 const $ = (id) => document.getElementById(id);
-const { projects, incomplete, captured } = JSON.parse($("data").textContent);
+const original = JSON.parse($("data").textContent);
+let { projects, incomplete, captured } = original;
 const pin = new Set();
 let filter = "all",
   selected;
-const colors = { green: "#6ee6bd", red: "#ff8282", yellow: "#ffca60" };
+const colors = { unknown: "#b9cbe1", green: "#6ee6bd", red: "#ff8282", yellow: "#ffca60" };
 function put(id, text) {
   $(id).textContent = text;
 }
@@ -362,9 +363,16 @@ for (const n of [25, 50, 75]) {
   );
 }
 function status(p) {
-  return [p.health.toUpperCase(), p.blocked ? "! 차단" : "", p.stale ? "◷ 지연" : ""]
+  return [
+    p.health === "unknown" ? p.statusLabel || p.source || "미확인" : p.health.toUpperCase(),
+    p.blocked ? "! 차단" : "",
+    p.stale ? "◷ 지연" : "",
+  ]
     .filter(Boolean)
     .join(" · ");
+}
+function percent(p) {
+  return p.percent === null ? "미산정" : p.percent + "%";
 }
 function select(p) {
   selected = p;
@@ -372,8 +380,10 @@ function select(p) {
 }
 function render() {
   const term = $("search").value.toLowerCase().trim();
+  const source = $("source")?.value;
   const list = projects.filter(
     (p) =>
+      (!source || p.source === source) &&
       (filter === "all" || (filter === "pinned" ? pin.has(p.id) : p[filter])) &&
       [p.name, p.repo, p.owner].join(" ").toLowerCase().includes(term),
   );
@@ -396,7 +406,7 @@ function render() {
       projects.filter((p) => p.stale).length,
   );
   put("result", "전체 " + projects.length + "개 중 " + list.length + "개 표시");
-  put("center", selected ? "#" + selected.id + "   " + selected.percent + "%" : "—");
+  put("center", selected ? "#" + selected.id + "   " + percent(selected) : "—");
   $("rows").replaceChildren();
   $("cars").replaceChildren();
   for (const p of list) {
@@ -412,14 +422,20 @@ function render() {
     };
     cell(p.id, "num " + p.health);
     cell((pin.has(p.id) ? "★ " : "") + p.name);
-    const value = cell(p.percent + "%", p.health),
+    const value = cell(percent(p), p.health),
       bar = document.createElement("span"),
       fill = document.createElement("i");
     bar.className = "bar";
     fill.style.width = p.percent + "%";
     fill.style.color = colors[p.health];
     bar.append(fill);
-    value.append(bar);
+    if (p.percent !== null) value.append(bar);
+    if (p.source && p.percent !== null) {
+      const label = document.createElement("small");
+      label.style.display = "block";
+      label.textContent = p.source;
+      value.append(label);
+    }
     cell(status(p), p.health);
     cell(p.owner);
     cell(p.checkpoint);
@@ -427,7 +443,7 @@ function render() {
     $("rows").append(row);
   }
   const groups = [];
-  for (const p of [...list].sort((a, b) => a.percent - b.percent)) {
+  for (const p of list.filter((p) => p.percent !== null).sort((a, b) => a.percent - b.percent)) {
     const last = groups.at(-1);
     if (last && ((p.percent - last[0].percent) * length) / 100 < 62) last.push(p);
     else groups.push([p]);
@@ -435,7 +451,7 @@ function render() {
   for (const group of groups) {
     const chosen = group.includes(selected),
       p = chosen ? selected : group[0],
-      pos = point(group[0].percent);
+      pos = point(p.percent);
     const car = svg($("cars"), "g", {
       transform: "translate(" + pos.x + "," + pos.y + ")",
       class: "marker",
@@ -486,27 +502,45 @@ function render() {
   $("detail").hidden = !selected;
   put("feedback", "");
   put("selection", selected ? "#" + selected.id : "");
+  const link = $("remote");
+  if (link) link.hidden = !selected?.source;
   if (!selected) return;
   const p = selected;
   put("name", p.name);
-  put("percent", p.percent + "%");
+  put("percent", percent(p));
+  if (link && p.source) {
+    link.href = "https://github.com/" + p.repo + (p.target || "");
+    link.textContent = p.target ? "GitHub 작업 열기 ↗" : "저장소 열기 ↗";
+  }
   put("badges", status(p));
   $("badges").className = p.health;
-  put("meta", p.repo + " · " + p.owner + " · 진행 " + p.activeTasks + " / 차단 " + p.blockedTasks);
+  put(
+    "meta",
+    p.repo +
+      " · " +
+      (p.source ? p.source + " · " : "") +
+      p.owner +
+      (p.activeTasks == null ? "" : " · 진행 " + p.activeTasks + " / 차단 " + p.blockedTasks),
+  );
   put("stage", p.lap + " · " + p.checkpoint);
   $("block").hidden = !p.blocked;
   put("block", "차단 사유 · " + p.blocked);
   put("next", p.next);
-  put("age", p.age ? "마지막 이벤트 · " + new Date(p.age).toLocaleString("ko-KR") : "마지막 이벤트 없음");
+  put(
+    "age",
+    p.age
+      ? (p.ageKind || "마지막 이벤트") + " · " + new Date(p.age).toLocaleString("ko-KR")
+      : "마지막 이벤트 없음",
+  );
   put("pin", pin.has(p.id) ? "★ 관심 해제" : "☆ 관심 등록");
 }
 $("handoff").onclick = () => {
   const lines = ["Pitwall · " + captured];
-  if (incomplete) lines.push("조회 불완전 · " + incomplete + "곳 확인 필요");
+  if (incomplete) lines.push("조회 불완전 · 누락된 프로젝트 확인 필요");
   for (const p of projects.filter((row) => pin.has(row.id))) {
     lines.push(
       "",
-      p.name + " (" + p.repo + ") · " + p.percent + "% · " + status(p),
+      p.name + " (" + p.repo + ") · " + percent(p) + " · " + (p.source ? p.source + " · " : "") + status(p),
       "담당자 " + p.owner,
       "체크포인트 " + p.checkpoint,
     );
@@ -538,6 +572,25 @@ $("copy").onclick = async () => {
     put("feedback", text);
   }
 };
+if ($("github")) {
+  $("source").onchange = render;
+  window.showCircuit = (loaded, partial) => {
+    const pinned = new Set(projects.filter((p) => pin.has(p.id)).map((p) => p.repo.toLowerCase()));
+    const previous = selected?.repo.toLowerCase();
+    projects = loaded || original.projects;
+    captured = loaded ? new Date().toISOString() : original.captured;
+    incomplete = partial;
+    put("stamp", (loaded ? "GitHub 조회　" : "예시 데이터　") + new Date(captured).toLocaleString("ko-KR"));
+    $("source").hidden = !loaded;
+    $("source").value = "";
+    $("search").value = "";
+    filter = "all";
+    pin.clear();
+    for (const p of projects) if (pinned.has(p.repo.toLowerCase())) pin.add(p.id);
+    selected = projects.find((p) => p.repo.toLowerCase() === previous);
+    render();
+  };
+}
 render();
 </script></main></body></html>`;
 }

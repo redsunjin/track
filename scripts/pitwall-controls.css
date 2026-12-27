@@ -1,0 +1,84 @@
+#github {
+  margin: 0 0 14px;
+  padding: 14px 20px;
+}
+.entry {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 10px 0;
+  flex-wrap: wrap;
+}
+textarea {
+  background: #0a1116;
+  border: 1px solid #465863;
+  border-radius: 7px;
+  padding: 10px;
+  color: #edf6f5;
+  font: 14px/1.45 monospace;
+  flex: 1;
+  min-width: min(280px, 100%);
+  resize: vertical;
+}
+#compare {
+  background: #c1ff47;
+  color: #121a12;
+  font-weight: bold;
+}
+#github label,
+summary,
+#github details {
+  font-size: 14px;
+}
+#github input {
+  width: auto;
+  accent-color: #c1ff47;
+}
+#github summary,
+#remote {
+  color: #b5d5fd;
+  cursor: pointer;
+}
+#github details {
+  margin-top: 6px;
+}
+#loadStatus {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  color: #e8d799;
+  margin-top: 6px;
+  font-size: 14px;
+}
+#source,
+#metric {
+  font: inherit;
+  font-size: 14px;
+  background: #1b232b;
+  color: white;
+  border: 1px solid #34424d;
+  padding: 8px;
+  border-radius: 6px;
+}
+#remote {
+  display: block;
+  margin-top: 8px;
+}
+#remote[hidden] {
+  display: none;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+@media (max-width: 650px) {
+  #github {
+    padding: 12px;
+  }
+  .entry {
+    gap: 8px;
+  }
+  #github button {
+    padding: 8px;
+    font-size: 13px;
+  }
+}
