@@ -52,10 +52,11 @@ import type { PackagePublishModeTarget } from "./package-layout.js";
 import {
   loadPitwallDetail,
   loadPitwallOwnerLoad,
+  pitwallQueue,
   renderPitwall,
   renderPitwallDetail,
   renderPitwallOwners,
-  renderPitwallQueue,
+  renderPitwallQueueRows,
   scanPitwall,
 } from "./pitwall.js";
 import { renderNext, renderStatus } from "./render.js";
@@ -346,24 +347,7 @@ async function main(): Promise<void> {
       process.stdout.write(`${renderOpenClawPitwall(result, { color })}\n`);
       return;
     }
-    if (ownersMode) {
-      if (watch) {
-        ensureWatchable(json);
-        await runWatchLoop(async () => {
-          const owners = await loadPitwallOwnerLoad(pitwallRoot);
-          return renderPitwallOwners(pitwallRoot, owners, { color });
-        }, { intervalMs });
-        return;
-      }
-      const owners = await loadPitwallOwnerLoad(pitwallRoot);
-      if (json) {
-        process.stdout.write(`${JSON.stringify(owners, null, 2)}\n`);
-        return;
-      }
-      process.stdout.write(`${renderPitwallOwners(pitwallRoot, owners, { color })}\n`);
-      return;
-    }
-    if (detailSelector) {
+    if (detailSelector && !ownersMode) {
       if (watch) {
         ensureWatchable(json);
         await runWatchLoop(async () => {
@@ -380,24 +364,37 @@ async function main(): Promise<void> {
       process.stdout.write(`${renderPitwallDetail(detail, { color })}\n`);
       return;
     }
+    const readBoard = async (): Promise<string> => {
+      const warnings: string[] = [];
+      const options = { onScanError: (message: string) => warnings.push(message) };
+      function format<T>(rows: T[], render: (root: string, rows: T[], options: { color?: boolean }) => string): string {
+        if (json) return JSON.stringify(rows, null, 2);
+        // Empty-state messages are only valid after a complete scan.
+        if (warnings.length && !rows.length) return "";
+        return render(pitwallRoot, rows, { color });
+      }
+
+      let output: string;
+      if (ownersMode) {
+        output = format(await loadPitwallOwnerLoad(pitwallRoot, options), renderPitwallOwners);
+      } else {
+        const entries = await scanPitwall(pitwallRoot, options);
+        output = queueMode ? format(pitwallQueue(entries), renderPitwallQueueRows) : format(entries, renderPitwall);
+      }
+      if (warnings.length) {
+        if (watch) return [...warnings, output].filter(Boolean).join("\n");
+        process.stderr.write(warnings.join("\n") + "\n");
+        process.exitCode = 1;
+      }
+      return output;
+    };
     if (watch) {
       ensureWatchable(json);
-      await runWatchLoop(async () => {
-        const entries = await scanPitwall(pitwallRoot);
-        return queueMode
-          ? renderPitwallQueue(pitwallRoot, entries, { color })
-          : renderPitwall(pitwallRoot, entries, { color });
-      }, { intervalMs });
+      await runWatchLoop(readBoard, { intervalMs });
       return;
     }
-    const entries = await scanPitwall(pitwallRoot);
-    if (json) {
-      process.stdout.write(`${JSON.stringify(entries, null, 2)}\n`);
-      return;
-    }
-    process.stdout.write(
-      `${queueMode ? renderPitwallQueue(pitwallRoot, entries, { color }) : renderPitwall(pitwallRoot, entries, { color })}\n`
-    );
+    const output = await readBoard();
+    if (output) process.stdout.write(`${output}\n`);
     return;
   }
 
