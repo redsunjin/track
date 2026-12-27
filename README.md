@@ -28,6 +28,16 @@ Pick test stops for the mint car. The orange car only tests at the finish. Watch
 
 트랙의 번호를 눌러 검사 지점을 고르고 **경기 시작**을 누르세요. 첫 경기 후 **결함 없음**으로 바꿔 같은 전략이 여전히 유리한지 확인해 보세요.
 
+## Track Rush · Drift through your Git graph
+
+[![Play Track Rush. Drift into a pink branch shortcut and boost through the turn.](games/media/track-rush.gif)](https://redsunjin.github.io/track/rush/)
+
+**[Play Track Rush](https://redsunjin.github.io/track/rush/)** · [한국어 가이드](games/rush/README.md)
+
+Turn a public GitHub repository into a neon circuit. Follow the cyan main road or take a pink shortcut through a merged branch. Drift to charge your boost, then hit the straight and beat your lap time.
+
+**↑**로 가속하고 **← →**로 방향을 바꾸면서 **Space**를 눌러 드리프트하세요. **Shift**로 부스트를 쓸 수 있습니다. 휴대폰에서는 화면 아래의 버튼을 함께 누르세요.
+
 ## Why it matters
 
 During AI-assisted development, plans, TODOs, logs, and milestone notes usually drift apart.
