@@ -1,0 +1,15 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TRACK RUSH</title><link rel="stylesheet" href="style.css">
+<main>
+<header><h1>TRACK <i>RUSH</i></h1><form><input aria-label="공개 GitHub 저장소" placeholder="github.com/owner/repo" required><button id="load">코스 생성</button></form></header>
+<div id="status" role="status"></div>
+<section>
+<canvas aria-label="위에서 내려다보는 Git 레이싱 코스"></canvas>
+<div id="stats"><small id="repo"></small><strong id="speed">000</strong> km/h<div id="lap"></div></div>
+<div id="map"></div><button id="inspect" hidden>다음 분기</button><div id="feed"></div><div id="help"></div>
+<div id="meter"><b id="score"></b><div><div id="charge"></div></div><small>BOOST　/　SHIFT</small></div>
+</section>
+<div id="pad"><button data-k="left">◀</button><button data-k="right">▶</button><button data-k="drift">DRIFT</button><button data-k="boost">⚡</button><button data-k="down">▼</button><button data-k="up">▲</button></div>
+<footer><span>↑ 가속　↓ 제동·후진　← → 조향　<b>Space 드리프트</b>　Shift 부스트</span><button id="overview">지도</button><button id="pause">정지</button><button id="reset">재출발</button></footer>
+<div id="commit"></div>
+</main><script src="../../race/game/course-data.js"></script><script src="../../race/game/github.js"></script><script src="course.js"></script><script src="rush.js"></script></html>

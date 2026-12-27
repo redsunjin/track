@@ -1,0 +1,18 @@
+{
+  "id": "rush",
+  "title": "Track Rush",
+  "version": "0.1.0",
+  "license": { "code": "UNLICENSED", "file": "LICENSE" },
+  "genre": "racing",
+  "entry": "game/index.html",
+  "platforms": ["desktop", "phone"],
+  "play": {
+    "mode": "finite",
+    "steps": [
+      { "click": "#pause", "expect": "일시 정지 · 계속" },
+      { "click": "#overview", "expect": "전체 코스" },
+      { "click": "#inspect", "expect": "분기 1 / 4" },
+      { "click": "#reset", "expect": "▲ 가속 · 조향 중 Space 또는 DRIFT" }
+    ]
+  }
+}
