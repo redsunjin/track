@@ -38,6 +38,16 @@ Turn a public GitHub repository into a neon circuit. Follow the cyan main road o
 
 **↑**로 가속하고 **← →**로 방향을 바꾸면서 **Space**를 눌러 드리프트하세요. **Shift**로 부스트를 쓸 수 있습니다. 휴대폰에서는 화면 아래의 버튼을 함께 누르세요.
 
+## Pitwall Circuit · Six projects on one track
+
+[![Open the Pitwall Circuit demo. Select a numbered car to see a project's progress.](games/media/pitwall-circuit.gif)](https://redsunjin.github.io/track/pitwall/)
+
+**[Explore the interactive demo](https://redsunjin.github.io/track/pitwall/)** · [Run Pitwall locally](docs/worksheets/HW-040-pitwall-circuit.md)
+
+Select a car to see who owns the next checkpoint. Filter for blocked or stale work, then pin projects and export a follow-up list. The public demo uses six fictional projects.
+
+차량 번호를 누르면 담당자와 다음 작업이 표시됩니다. **×2** 표시를 두 번 눌러 진행률이 같은 두 프로젝트를 비교해 보세요.
+
 ## Why it matters
 
 During AI-assisted development, plans, TODOs, logs, and milestone notes usually drift apart.
