@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Track • Pit Strategy</title><link rel="stylesheet" href="style.css">
+<main>
+<header><h1><i>///</i> PIT STRATEGY</h1><form><input aria-label="공개 GitHub 저장소" placeholder="github.com/owner/repo" required><button id="load">코스 생성</button></form></header>
+<div id="notice" role="status"></div>
+<div class="head"><div><small>01　/　CIRCUIT</small><h2 id="repo"></h2></div><select id="branch" aria-label="브랜치"></select></div>
+<section><div class="field">
+<div id="map"><canvas width="1720" height="980" aria-label="실제 커밋 순서로 만든 서킷"></canvas><div id="pins"></div><div class="clock"><small id="state">READY</small><strong id="time"></strong></div></div>
+<div class="race"><div><b>A　내 전략</b><span id="a"></span></div><div><b>B　마지막만 검사</b><span id="b"></span></div></div>
+</div>
+<aside><small>02　/　PIT WALL</small><h2>어디서 검사할까요?</h2>
+<p>트랙 번호를 눌러 <b>내 차의 검사 지점</b>을 정하세요. 두 차가 함께 출발해 먼저 완주하면 승리합니다.</p>
+<label>가상 결함 <select id="fault"></select></label>
+<div id="list"></div>
+<div class="actions"><button id="start">▶ 경기 시작</button><button id="reset">다시 설정</button></div></aside></section>
+<article aria-live="polite" id="report"></article>
+<details><summary>왜 차가 뒤로 돌아가나요?</summary>
+<p>번호는 실제 Git 커밋 순서입니다. 작업마다 2턴을 쓰고, 검사 지점에서는 1턴 멈춥니다. 두 차 모두 마지막에 2턴 동안 검사합니다.</p>
+<p>결함을 발견하면 2턴 동안 해당 지점으로 돌아가 수정하고, 이후 작업을 하나당 2턴씩 다시 합니다. 검사 시점을 앞당기면 재작업이 줄지만 결함이 없으면 검사한 만큼 늦어집니다.</p>
+<p>선택한 브랜치의 첫 번째 부모를 따라 최근 최대 6개 커밋을 사용합니다. 결함과 비용은 학습용 가정입니다. 실제 저장소를 변경하거나 개발자 성과를 평가하지 않습니다.</p></details>
+</main>
+<script src="../race/game/course-data.js"></script>
+<script src="../race/game/github.js"></script>
+<script src="model.js"></script><script src="game.js"></script></html>

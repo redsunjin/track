@@ -7,16 +7,16 @@ import { execFileSync } from "node:child_process";
 import { runInNewContext } from "node:vm";
 import { readCourse, serialize, standalone } from "./course.mjs";
 
-function ride(course, branchIndex = 0, extra = {}) {
+function ride(course, branchIndex = 0) {
   const elements = new Map();
   const $ = (id) => {
     if (!elements.has(id)) elements.set(id, { setAttribute() {} });
     return elements.get(id);
   };
   const window = { trackCourse: course };
-  const context = { window, $, paint() {}, ...extra };
+  const context = { window, $, paint() {} };
   runInNewContext(
-    ["routes", "strategy", "history"]
+    ["routes", "history"]
       .map((file) =>
         readFileSync(
           new URL("./race/game/" + file + ".js", import.meta.url),
@@ -26,7 +26,6 @@ function ride(course, branchIndex = 0, extra = {}) {
       .join("\n"),
     context,
   );
-  if (extra.decide) context.strategyDialog = extra.decide;
   const api = branchIndex
     ? runInNewContext(
         "makeHistoryRide(window.trackCourse," + branchIndex + ")",
@@ -143,85 +142,4 @@ test("Real Git fork, both paths, two-parent merge and safe offline serialization
     assert.deepEqual(g.state().trail, [a, selected, m]);
     assert.equal(g.state().phase, "finish");
   }
-});
-
-function strategyFixture(parents) {
-  const id = (i) => i.toString(16).padStart(40, "0");
-  const nodes = parents.map((ps, i) => ({
-    id: id(i),
-    parents: ps.map(id),
-    subject: "sample",
-    files: null,
-  }));
-  const saved = [],
-    callbacks = {};
-  const game = ride({ ref: "main", tip: nodes.at(-1).id, nodes }, 0, {
-    decide(session, byId, run, choose, exit) {
-      Object.assign(callbacks, { run, choose, exit });
-    },
-    localStorage: {
-      setItem(...values) {
-        saved.push(values);
-      },
-    },
-  });
-  return { game, nodes, saved, callbacks };
-}
-
-test("Strategy path follows real side commits through a merge and isolates driving penalties", () => {
-  const { game, nodes, saved, callbacks } = strategyFixture([
-    [],
-    [0],
-    [1],
-    [0],
-    [3, 2],
-  ]);
-  game.reset(true);
-  const path = [1, 2, 4].map((i) => nodes[i].id);
-  assert.deepEqual(game.state().strategy.path, path);
-  callbacks.run(true);
-  game.advance(6100);
-  assert.equal(game.state().phase, "choice");
-  callbacks.choose(false);
-  game.advance(9000);
-  assert.deepEqual(game.state().trail, path);
-  callbacks.run(true);
-  game.act(-1);
-  game.advance(4000);
-  assert.equal(game.state().ghost, 0);
-  game.advance(10000);
-  const final = game.state();
-  assert.deepEqual(final.trail, path);
-  assert.deepEqual(
-    final.strategy.results.map((r) => r.total),
-    [14, 11],
-  );
-  assert.notEqual(
-    final.strategy.results[0].hits,
-    final.strategy.results[1].hits,
-  );
-  assert.equal(saved.length, 0);
-  callbacks.exit();
-  assert.equal(game.state().strategy, undefined);
-});
-
-test("Linear strategy mode reverses the comparison without defects and resets on retry", () => {
-  const { game, callbacks } = strategyFixture([[], [0], [1], [2], [3], [4]]);
-  game.reset(true);
-  assert.equal(game.state().strategy.path.length, 5);
-  callbacks.run(false);
-  game.advance(7000);
-  callbacks.choose(true);
-  game.advance(15000);
-  callbacks.run(false);
-  game.advance(20000);
-  assert.deepEqual(
-    game.state().strategy.results.map((r) => r.total),
-    [13, 12],
-  );
-  game.reset();
-  assert.deepEqual(game.state().strategy.results, []);
-  const single = strategyFixture([[]]);
-  single.game.reset(true);
-  assert.equal(single.game.state().strategy.path.length, 1);
 });

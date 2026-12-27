@@ -6,7 +6,7 @@ picker.onchange = () => {
     window.trackCourse,
     picker.selectedIndex,
   );
-  selectRide(true, $("strategy").getAttribute("aria-pressed") === "true");
+  selectRide(true);
 };
 function details(title) {
   const body = $("detailBody");

@@ -354,11 +354,5 @@ function paint(s, lane, slow) {
     ctx.fillText(["좌", "중", "우"][lane + 1], gx, y - h - 5);
     ctx.textAlign = "left";
   }
-  if (Number.isFinite(s.ghost)) {
-    ctx.save();
-    ctx.globalAlpha = 0.38;
-    car(240 + s.ghost * 108, 222, false);
-    ctx.restore();
-  }
   car(x, 233, s.brake > 0);
 }
