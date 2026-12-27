@@ -1,5 +1,7 @@
 # Next Session Plan
 
+[개발 인수인계 · 게임과 피트월 현황, 다음 개발 제안, 검증 방법](docs/development-handoff.ko.md)
+
 ## Active Slice
 
 - id: `TRK-062`

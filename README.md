@@ -1,5 +1,7 @@
 # Track
 
+[개발 인수인계 · 게임과 피트월 현황, 다음 개발 제안, 검증 방법](docs/development-handoff.ko.md)
+
 Track is a progress-management plugin layer for AI coding workflows.
 
 Its primary job is to help Claude Code, Codex, Gemini CLI, and similar coding agents manage roadmap progress while work is actively happening.
@@ -38,15 +40,15 @@ Turn a public GitHub repository into a neon circuit. Follow the cyan main road o
 
 **↑**로 가속하고 **← →**로 방향을 바꾸면서 **Space**를 눌러 드리프트하세요. **Shift**로 부스트를 쓸 수 있습니다. 휴대폰에서는 화면 아래의 버튼을 함께 누르세요.
 
-## Pitwall Circuit · Six projects on one track
+## Pitwall Circuit · Compare GitHub projects on one track
 
 [![Open the Pitwall Circuit demo. Select a numbered car to see a project's progress.](games/media/pitwall-circuit.gif)](https://redsunjin.github.io/track/pitwall/)
 
-**[Explore the interactive demo](https://redsunjin.github.io/track/pitwall/)** · [Run Pitwall locally](docs/worksheets/HW-040-pitwall-circuit.md)
+**[Open Pitwall Circuit](https://redsunjin.github.io/track/pitwall/)** · [Run Pitwall locally](docs/worksheets/HW-040-pitwall-circuit.md)
 
 Select a car to see who owns the next checkpoint. Filter for blocked or stale work, then pin projects and export a follow-up list. The public demo uses six fictional projects.
 
-차량 번호를 누르면 담당자와 다음 작업이 표시됩니다. **×2** 표시를 두 번 눌러 진행률이 같은 두 프로젝트를 비교해 보세요.
+공개 GitHub 저장소 주소를 최대 10개까지 한 줄에 하나씩 입력하고 **트랙에 표시**를 누르세요. 데모에서 차량 번호를 누르면 담당자와 다음 작업이 표시됩니다. **×2** 표시를 두 번 눌러 진행률이 같은 두 프로젝트를 비교해 보세요.
 
 ## Why it matters
 
