@@ -18,6 +18,16 @@ What does a merge look like from the driver's seat? Take a branch exit, pass com
 
 **Drive your own repo.** Paste a public GitHub URL and select **코스 생성 · 출발**. The game reads commit history without changing your repository. No install or sign-in required.
 
+## Pit Strategy · Race two testing strategies
+
+[![Play Pit Strategy. Watch two cars compare test stops on a top-down Git circuit.](games/media/pit-strategy.gif)](https://redsunjin.github.io/track/strategy/)
+
+**[Play Pit Strategy](https://redsunjin.github.io/track/strategy/)** · [한국어 가이드](games/strategy/README.md)
+
+Pick test stops for the mint car. The orange car only tests at the finish. Watch them race through the same commits and see how far each car has to backtrack when it finds a bug. The commits are real. The defects and turn costs are simulated.
+
+트랙의 번호를 눌러 검사 지점을 고르고 **경기 시작**을 누르세요. 첫 경기 후 **결함 없음**으로 바꿔 같은 전략이 여전히 유리한지 확인해 보세요.
+
 ## Why it matters
 
 During AI-assisted development, plans, TODOs, logs, and milestone notes usually drift apart.

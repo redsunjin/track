@@ -1,16 +1,14 @@
 const offlineCourse = window.trackCourse;
 let loading;
 function installCourse(course) {
-  const strategy = $("strategy").getAttribute("aria-pressed") === "true";
   const ride = makeHistoryRide(course);
   const next = prepareMap(course).stats;
   window.trackCourse = course;
   window.historyRide = ride;
   catalog = next;
   picker.replaceChildren(...catalog.map((b, i) => new Option(b.name, i)));
-  selectRide(true, strategy);
+  selectRide(true);
   $("offline").hidden = course === offlineCourse;
-  return strategy;
 }
 function report(text, error = false) {
   $("loadStatus").textContent = text;
@@ -36,7 +34,7 @@ $("githubForm").onsubmit = async (event) => {
   $("importButton").disabled = true;
   $("repoUrl").readOnly = true;
   $("routes").inert = true;
-  $("strategy").disabled = $("practice").disabled = true;
+  $("practice").disabled = true;
   $("offline").disabled = true;
   $("repoUrl").blur();
   try {
@@ -46,7 +44,7 @@ $("githubForm").onsubmit = async (event) => {
       report,
     );
     if (controller.signal.aborted) throw Error();
-    const strategy = installCourse(course);
+    installCourse(course);
     $("repoUrl").value = "https://github.com/" + course.repo;
     report(
       (course.limited ? "일부 이력 · " : "") +
@@ -55,7 +53,7 @@ $("githubForm").onsubmit = async (event) => {
         catalog.length +
         "개 브랜치 · 병합 지점에서 ↓ 제동",
     );
-    if (!strategy) window.historyRide.launch();
+    window.historyRide.launch();
     if (innerWidth < 700)
       document.querySelector(".view").scrollIntoView({ block: "start" });
   } catch (e) {
@@ -76,7 +74,7 @@ $("githubForm").onsubmit = async (event) => {
     $("importButton").disabled = false;
     $("repoUrl").readOnly = false;
     $("routes").inert = false;
-    $("strategy").disabled = $("practice").disabled = false;
+    $("practice").disabled = false;
     $("offline").disabled = false;
   }
 };
