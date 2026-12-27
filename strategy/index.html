@@ -1,0 +1,1335 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Track • Pit Strategy</title><style>* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #091315;
+  color: #f5f6f0;
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+  word-break: keep-all;
+  color-scheme: dark;
+}
+main {
+  max-width: 1240px;
+  margin: auto;
+  padding: 20px 28px 42px;
+}
+header,
+.head,
+form,
+label,
+.actions,
+.race {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+header {
+  border-bottom: 1px solid #30403d;
+  padding-bottom: 17px;
+}
+h1 {
+  font:
+    italic 1000 28px Arial Black,
+    Arial;
+  margin: 0;
+  letter-spacing: -1px;
+}
+i,
+b,
+small,
+#notice {
+  color: #65f6bb;
+}
+input,
+button,
+select {
+  background: #19282b;
+  border: 1px solid #37494c;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14px;
+  color: inherit;
+  padding: 10px 13px;
+  min-width: 0;
+}
+input {
+  width: 248px;
+}
+button,
+select,
+summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+button:hover:enabled,
+button:focus-visible {
+  border-color: #65f6bb;
+}
+button:disabled,
+select:disabled {
+  cursor: default;
+  opacity: 0.78;
+}
+.head {
+  padding: 18px 0;
+}
+#branch {
+  max-width: 45%;
+}
+small {
+  letter-spacing: 1.6px;
+  font: bold 12px monospace;
+}
+h2 {
+  font-size: 23px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 16px;
+  align-items: start;
+}
+.field,
+aside,
+article {
+  background: #101e21;
+  border: 1px solid #2e4141;
+  border-radius: 16px;
+  overflow: hidden;
+}
+#map {
+  position: relative;
+  isolation: isolate;
+}
+canvas {
+  display: block;
+  width: 100%;
+}
+.pin,
+.clock {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.pin {
+  background: #142126;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  padding: 0;
+  border: 2px solid #f6f2e5;
+  color: white;
+  font: 900 16px monospace;
+  box-shadow: 0 2px 9px #061315;
+}
+.pin[aria-pressed="true"],
+#start {
+  color: #0a2221;
+  background: #65f6bb;
+  border-color: #65f6bb;
+}
+.pin:disabled {
+  opacity: 1;
+}
+.bad:after {
+  content: "!";
+  position: absolute;
+  border-radius: 50%;
+  background: #ff685a;
+  top: -9px;
+  right: -10px;
+  width: 19px;
+  color: white;
+  font: bold 15px/19px monospace;
+}
+.clock {
+  left: 48%;
+  top: 54%;
+  text-align: center;
+  pointer-events: none;
+}
+.clock strong {
+  display: block;
+  font: italic 900 clamp(19px, 3vw, 40px) Arial;
+}
+.race > div {
+  width: 50%;
+  padding: 14px 18px;
+}
+.race > div + div {
+  border-left: 1px solid #314443;
+}
+.race > div + div b {
+  color: #ffb457;
+}
+span {
+  display: block;
+}
+aside,
+article {
+  padding: 18px;
+}
+aside p,
+details p {
+  color: #bdcccd;
+  margin: 8px 0 13px;
+  font-size: 14px;
+}
+label {
+  font-weight: bold;
+  color: #ff968a;
+  font-size: 14px;
+}
+#fault {
+  padding: 7px 9px;
+  color: white;
+}
+#list {
+  margin: 12px 0;
+  display: grid;
+  gap: 4px;
+}
+.stop {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  text-align: left;
+  background: #17272a;
+  padding: 8px;
+  font-size: 12px;
+}
+.stop span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  flex: 1;
+}
+.stop[aria-pressed="true"] {
+  border-color: #65f6bb;
+  background: #13392e;
+}
+.stop em {
+  font-style: normal;
+  color: #65f6bb;
+}
+#start {
+  flex: 1;
+  font-size: 16px;
+}
+article {
+  margin: 16px 0;
+  color: #d6e5e3;
+}
+article strong {
+  display: block;
+  color: white;
+  font-size: 19px;
+  margin-bottom: 4px;
+}
+details {
+  color: #aebfc0;
+  font-size: 14px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  max-width: 650px;
+  text-align: right;
+  font-size: 14px;
+  margin: 10px 0;
+}
+td,
+th {
+  padding: 5px;
+  border-bottom: 1px solid #324749;
+}
+td:first-child,
+th:first-child {
+  text-align: left;
+}
+@media (max-width: 940px) {
+  main {
+    padding: 14px;
+  }
+  section {
+    grid-template-columns: 1fr;
+  }
+  aside {
+    padding: 14px;
+  }
+  header {
+    flex-wrap: wrap;
+  }
+  form {
+    width: 100%;
+  }
+  input {
+    flex: 1;
+  }
+  h1 {
+    font-size: 22px;
+  }
+  .race > div {
+    font-size: 13px;
+    padding: 10px;
+  }
+  .head {
+    padding: 10px 0;
+  }
+  h2 {
+    font-size: 19px;
+  }
+  .pin {
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
+  }
+  .clock small {
+    font-size: 10px;
+  }
+  .actions {
+    position: sticky;
+    bottom: 0;
+    background: #101e21;
+    padding: 6px 0;
+  }
+  #list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stop {
+    min-width: 0;
+    gap: 5px;
+    padding: 7px;
+  }
+  .stop em {
+    font-size: 11px;
+  }
+}
+</style>
+<main>
+<header><h1><i>///</i> PIT STRATEGY</h1><form><input aria-label="공개 GitHub 저장소" placeholder="github.com/owner/repo" required><button id="load">코스 생성</button></form></header>
+<div id="notice" role="status"></div>
+<div class="head"><div><small>01　/　CIRCUIT</small><h2 id="repo"></h2></div><select id="branch" aria-label="브랜치"></select></div>
+<section><div class="field">
+<div id="map"><canvas width="1720" height="980" aria-label="실제 커밋 순서로 만든 서킷"></canvas><div id="pins"></div><div class="clock"><small id="state">READY</small><strong id="time"></strong></div></div>
+<div class="race"><div><b>A　내 전략</b><span id="a"></span></div><div><b>B　마지막만 검사</b><span id="b"></span></div></div>
+</div>
+<aside><small>02　/　PIT WALL</small><h2>어디서 검사할까요?</h2>
+<p>트랙 번호를 눌러 <b>내 차의 검사 지점</b>을 정하세요. 두 차가 함께 출발해 먼저 완주하면 승리합니다.</p>
+<label>가상 결함 <select id="fault"></select></label>
+<div id="list"></div>
+<div class="actions"><button id="start">▶ 경기 시작</button><button id="reset">다시 설정</button></div></aside></section>
+<article aria-live="polite" id="report"></article>
+<details><summary>왜 차가 뒤로 돌아가나요?</summary>
+<p>번호는 실제 Git 커밋 순서입니다. 작업마다 2턴을 쓰고, 검사 지점에서는 1턴 멈춥니다. 두 차 모두 마지막에 2턴 동안 검사합니다.</p>
+<p>결함을 발견하면 2턴 동안 해당 지점으로 돌아가 수정하고, 이후 작업을 하나당 2턴씩 다시 합니다. 검사 시점을 앞당기면 재작업이 줄지만 결함이 없으면 검사한 만큼 늦어집니다.</p>
+<p>선택한 브랜치의 첫 번째 부모를 따라 최근 최대 6개 커밋을 사용합니다. 결함과 비용은 학습용 가정입니다. 실제 저장소를 변경하거나 개발자 성과를 평가하지 않습니다.</p></details>
+</main>
+<script>window.trackCourse = {
+  "repo": "track",
+  "ref": "main",
+  "tip": "076b8565483833ffc2e2066fdd42579b9f133cb8",
+  "branches": [
+    {
+      "name": "origin/docs/merge-run-preview",
+      "id": "02e9ca44b8047ceed09edbd200017e8edfe90bc0"
+    },
+    {
+      "name": "origin/feat/git-road-trip",
+      "id": "4b84b6ee300933bfe8c30463ef3b6b78665e36a0"
+    },
+    {
+      "name": "origin/feat/github-url-course",
+      "id": "0862615ae8675c6988c1851be4d5344c8e10027d"
+    },
+    {
+      "name": "origin/feat/retro-audio",
+      "id": "5865e0650ab901ba752cb91efd95c1afee982b36"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "901e43232c1fe6955777d78e8b4210e2356a201e",
+      "parents": [],
+      "subject": "Initial commit: bootstrap Track MVP",
+      "files": 50
+    },
+    {
+      "id": "9bf4f391f0328748f3725a9da388d17f561efbfd",
+      "parents": [
+        "901e43232c1fe6955777d78e8b4210e2356a201e"
+      ],
+      "subject": "Harden Track runtime defaults",
+      "files": 25
+    },
+    {
+      "id": "a9160714b89dc0090eff441981dbccf12d8ad085",
+      "parents": [
+        "9bf4f391f0328748f3725a9da388d17f561efbfd"
+      ],
+      "subject": "Complete TRK-031 VS Code companion scaffold",
+      "files": 18
+    },
+    {
+      "id": "cd447cbde58743d1a4ba44629f66fdaeac526b5a",
+      "parents": [
+        "a9160714b89dc0090eff441981dbccf12d8ad085"
+      ],
+      "subject": "Add generic external plan import adapter",
+      "files": 18
+    },
+    {
+      "id": "781947d6294c2af45fa492fbebb862cc965c3b2e",
+      "parents": [
+        "cd447cbde58743d1a4ba44629f66fdaeac526b5a"
+      ],
+      "subject": "Add retro telemetry surfaces and roadmap adapter foundations",
+      "files": 37
+    },
+    {
+      "id": "30f11b914f53f9315bfddf76b7f2ff4f25bf8815",
+      "parents": [
+        "781947d6294c2af45fa492fbebb862cc965c3b2e"
+      ],
+      "subject": "Complete provider adapter registry hooks",
+      "files": 14
+    },
+    {
+      "id": "8d2d33498c2871b1cbeb4774ff9d376cf341dbcd",
+      "parents": [
+        "30f11b914f53f9315bfddf76b7f2ff4f25bf8815"
+      ],
+      "subject": "Add agent operating packs for Claude Codex and Gemini",
+      "files": 21
+    },
+    {
+      "id": "51e184ac4e368ec7a35f0264c5e7d0a9a957d2c6",
+      "parents": [
+        "8d2d33498c2871b1cbeb4774ff9d376cf341dbcd"
+      ],
+      "subject": "Add installable agent pack exports",
+      "files": 12
+    },
+    {
+      "id": "f3d3aa2893739e03a1c6b7b5a94655a2b0a37dfb",
+      "parents": [
+        "51e184ac4e368ec7a35f0264c5e7d0a9a957d2c6"
+      ],
+      "subject": "Expand MCP control snapshot read surface",
+      "files": 19
+    },
+    {
+      "id": "80bc14a22a6d8ce85bd8f2427f4a917817d1b9a8",
+      "parents": [
+        "f3d3aa2893739e03a1c6b7b5a94655a2b0a37dfb"
+      ],
+      "subject": "Expand VS Code companion course view",
+      "files": 13
+    },
+    {
+      "id": "38a5e273a887e75a5a1586b4702675335c5a31e8",
+      "parents": [
+        "80bc14a22a6d8ce85bd8f2427f4a917817d1b9a8"
+      ],
+      "subject": "Add agent pack install hooks",
+      "files": 12
+    },
+    {
+      "id": "40936afb09f1050976ffe9253755a11711fe514b",
+      "parents": [
+        "38a5e273a887e75a5a1586b4702675335c5a31e8"
+      ],
+      "subject": "Add package split publishable layout baseline",
+      "files": 18
+    },
+    {
+      "id": "ab11d26a394f3813b02e58bb4ad379a409b6f6fd",
+      "parents": [
+        "40936afb09f1050976ffe9253755a11711fe514b"
+      ],
+      "subject": "Add package artifact dry run checks",
+      "files": 16
+    },
+    {
+      "id": "df67bba34ff2a211fddc9882dcc03f97aba8d9b4",
+      "parents": [
+        "ab11d26a394f3813b02e58bb4ad379a409b6f6fd"
+      ],
+      "subject": "Improve retro track map color rendering",
+      "files": 10
+    },
+    {
+      "id": "0f190643018085716706597a0a2420b6ace80c20",
+      "parents": [
+        "df67bba34ff2a211fddc9882dcc03f97aba8d9b4"
+      ],
+      "subject": "Add build artifact and worker monitor baseline",
+      "files": 26
+    },
+    {
+      "id": "496f2e5c0adbf2fba9dcee0ec1614e17aef0702e",
+      "parents": [
+        "0f190643018085716706597a0a2420b6ace80c20"
+      ],
+      "subject": "Switch package manifest to release artifacts",
+      "files": 12
+    },
+    {
+      "id": "121257a0e410e957d7c06b2090cd34c445e7eaf7",
+      "parents": [
+        "496f2e5c0adbf2fba9dcee0ec1614e17aef0702e"
+      ],
+      "subject": "Add OpenClaw Pitwall CLI surface",
+      "files": 16
+    },
+    {
+      "id": "1a52dc003198eb9ee7ca568f82928e2510116a81",
+      "parents": [
+        "121257a0e410e957d7c06b2090cd34c445e7eaf7"
+      ],
+      "subject": "Add package install smoke",
+      "files": 11
+    },
+    {
+      "id": "33f30421f9b836ef09766c94fbb3e442d8976108",
+      "parents": [
+        "1a52dc003198eb9ee7ca568f82928e2510116a81"
+      ],
+      "subject": "Add OpenClaw live capture hook",
+      "files": 19
+    },
+    {
+      "id": "b91a1e150eeed0538087614ad1194a5b2e3b9719",
+      "parents": [
+        "33f30421f9b836ef09766c94fbb3e442d8976108"
+      ],
+      "subject": "Add package publish readiness gate",
+      "files": 14
+    },
+    {
+      "id": "de39afb6cf805e72940102ff2b23f1986dd81b95",
+      "parents": [
+        "b91a1e150eeed0538087614ad1194a5b2e3b9719"
+      ],
+      "subject": "Add OpenClaw bot push hooks",
+      "files": 15
+    },
+    {
+      "id": "8a3e3ba8a808d5fe3193ca8bb7f2e2389edd02e9",
+      "parents": [
+        "de39afb6cf805e72940102ff2b23f1986dd81b95"
+      ],
+      "subject": "Add package release handoff notes",
+      "files": 14
+    },
+    {
+      "id": "6a543e77091ed0c854f2cfecfe3ca8ad046c4a39",
+      "parents": [
+        "8a3e3ba8a808d5fe3193ca8bb7f2e2389edd02e9"
+      ],
+      "subject": "Add package publish mode guard",
+      "files": 14
+    },
+    {
+      "id": "73c0ad7f2f9a6ca8aaa44b04dc7f7bd43d2b8f9a",
+      "parents": [
+        "6a543e77091ed0c854f2cfecfe3ca8ad046c4a39"
+      ],
+      "subject": "Add release candidate tag dry run",
+      "files": 14
+    },
+    {
+      "id": "df961a1037e8a29e6c38f437a256f46b226941f4",
+      "parents": [
+        "73c0ad7f2f9a6ca8aaa44b04dc7f7bd43d2b8f9a"
+      ],
+      "subject": "Lock public npm release roadmap",
+      "files": 9
+    },
+    {
+      "id": "99ec0a10e6a01f8fc41710f9991ec7c8656661af",
+      "parents": [
+        "df961a1037e8a29e6c38f437a256f46b226941f4"
+      ],
+      "subject": "Switch manifest to scoped public package",
+      "files": 13
+    },
+    {
+      "id": "a4be8690b354512663faa66202be6e45869f0ee6",
+      "parents": [
+        "99ec0a10e6a01f8fc41710f9991ec7c8656661af"
+      ],
+      "subject": "Tighten publishable RC tag gate",
+      "files": 11
+    },
+    {
+      "id": "f873a6f621448e62c8472256e8c9ed11f3bd99e5",
+      "parents": [
+        "a4be8690b354512663faa66202be6e45869f0ee6"
+      ],
+      "subject": "Add package release notes draft",
+      "files": 13
+    },
+    {
+      "id": "cedba2b3cbc7707ef17004471d81708c4e3126eb",
+      "parents": [
+        "f873a6f621448e62c8472256e8c9ed11f3bd99e5"
+      ],
+      "subject": "Record npm publish dry-run auth blocker",
+      "files": 9
+    },
+    {
+      "id": "f415013ac50dd57947084077cf71af2913cbf6a4",
+      "parents": [
+        "cedba2b3cbc7707ef17004471d81708c4e3126eb"
+      ],
+      "subject": "Add npm publish dry-run preflight",
+      "files": 10
+    },
+    {
+      "id": "ef3b8a444af21a944a8fa8c0d5d139d3243bcdee",
+      "parents": [
+        "f415013ac50dd57947084077cf71af2913cbf6a4"
+      ],
+      "subject": "Advance to public release execution",
+      "files": 7
+    },
+    {
+      "id": "38acfb0b73f5418c01f58a023adebdc4ecf44b4b",
+      "parents": [
+        "ef3b8a444af21a944a8fa8c0d5d139d3243bcdee"
+      ],
+      "subject": "Plan Track init and workflow integration",
+      "files": 11
+    },
+    {
+      "id": "8e5dc6e294f669029793dfba79c8c63eb82c3cef",
+      "parents": [
+        "38acfb0b73f5418c01f58a023adebdc4ecf44b4b"
+      ],
+      "subject": "Document Track init bootstrap strategy",
+      "files": 2
+    },
+    {
+      "id": "bbc2231769c1c3347ffb9343dbcad9c5e4ff15d2",
+      "parents": [
+        "8e5dc6e294f669029793dfba79c8c63eb82c3cef"
+      ],
+      "subject": "Add init MVP sound cues and security cleanup",
+      "files": 40
+    },
+    {
+      "id": "7d0802e9ef943152999e1d29118398b647773a91",
+      "parents": [
+        "bbc2231769c1c3347ffb9343dbcad9c5e4ff15d2"
+      ],
+      "subject": "Add bootstrap dry-run evidence adapters",
+      "files": 11
+    },
+    {
+      "id": "73da126373c3328b5a602e5d2c66ce8b1197d550",
+      "parents": [
+        "7d0802e9ef943152999e1d29118398b647773a91"
+      ],
+      "subject": "Add Track Builder guidance for missing plans",
+      "files": 15
+    },
+    {
+      "id": "de6d5ab58e7862041180f947ef0f13d12b532d95",
+      "parents": [
+        "73da126373c3328b5a602e5d2c66ce8b1197d550"
+      ],
+      "subject": "Add harness bootstrap adapter bridge",
+      "files": 9
+    },
+    {
+      "id": "42b15a8d3ad2ed78f60a811502eea01255cbfb77",
+      "parents": [
+        "de6d5ab58e7862041180f947ef0f13d12b532d95"
+      ],
+      "subject": "Add safe bootstrap write flow",
+      "files": 14
+    },
+    {
+      "id": "77bf9b16dd6e380b7f56d8ca41a622ca8ca59dac",
+      "parents": [
+        "42b15a8d3ad2ed78f60a811502eea01255cbfb77"
+      ],
+      "subject": "Add orchestration contract and clean UAT",
+      "files": 24
+    },
+    {
+      "id": "cb577e83c2e5d8661613020db00d9542e16e991b",
+      "parents": [
+        "77bf9b16dd6e380b7f56d8ca41a622ca8ca59dac"
+      ],
+      "subject": "Add Korean CLI localization MVP",
+      "files": 24
+    },
+    {
+      "id": "333d7f6bd470aaa9633dd8fc239ad07d24df2a33",
+      "parents": [
+        "cb577e83c2e5d8661613020db00d9542e16e991b"
+      ],
+      "subject": "Add Merge Run driving tutorial and Git history racing engine",
+      "files": 17
+    },
+    {
+      "id": "4b84b6ee300933bfe8c30463ef3b6b78665e36a0",
+      "parents": [
+        "333d7f6bd470aaa9633dd8fc239ad07d24df2a33"
+      ],
+      "subject": "Drive local repositories with branch exits, course comparison and commit signs",
+      "files": 13
+    },
+    {
+      "id": "bfd858bd21b350bfd0511e277988a9b7b1a96c19",
+      "parents": [
+        "cb577e83c2e5d8661613020db00d9542e16e991b",
+        "4b84b6ee300933bfe8c30463ef3b6b78665e36a0"
+      ],
+      "subject": "Merge pull request #1 from redsunjin/feat/git-road-trip",
+      "files": null
+    },
+    {
+      "id": "0862615ae8675c6988c1851be4d5344c8e10027d",
+      "parents": [
+        "bfd858bd21b350bfd0511e277988a9b7b1a96c19"
+      ],
+      "subject": "Generate playable Merge Run courses from public GitHub URLs",
+      "files": 12
+    },
+    {
+      "id": "93b9eb48d3a795f7759b88d78625e2b43e1cad2b",
+      "parents": [
+        "bfd858bd21b350bfd0511e277988a9b7b1a96c19",
+        "0862615ae8675c6988c1851be4d5344c8e10027d"
+      ],
+      "subject": "Merge pull request #2 from redsunjin/feat/github-url-course",
+      "files": null
+    },
+    {
+      "id": "5865e0650ab901ba752cb91efd95c1afee982b36",
+      "parents": [
+        "93b9eb48d3a795f7759b88d78625e2b43e1cad2b"
+      ],
+      "subject": "Add interactive retro racing audio, persistent controls and sound regression tests",
+      "files": 8
+    },
+    {
+      "id": "e8cb792d93a783c2321e77f3f14c41dd55bf1fb5",
+      "parents": [
+        "93b9eb48d3a795f7759b88d78625e2b43e1cad2b",
+        "5865e0650ab901ba752cb91efd95c1afee982b36"
+      ],
+      "subject": "Merge pull request #3 from redsunjin/feat/retro-audio",
+      "files": null
+    },
+    {
+      "id": "02e9ca44b8047ceed09edbd200017e8edfe90bc0",
+      "parents": [
+        "e8cb792d93a783c2321e77f3f14c41dd55bf1fb5"
+      ],
+      "subject": "docs: showcase Merge Run with a playable banner and gameplay video",
+      "files": 3
+    },
+    {
+      "id": "076b8565483833ffc2e2066fdd42579b9f133cb8",
+      "parents": [
+        "e8cb792d93a783c2321e77f3f14c41dd55bf1fb5",
+        "02e9ca44b8047ceed09edbd200017e8edfe90bc0"
+      ],
+      "subject": "Merge pull request #4 from redsunjin/docs/merge-run-preview",
+      "files": null
+    }
+  ]
+};
+</script>
+<script>// Public metadata only. Never request an arbitrary supplied URL or run repository code.
+function githubRepo(input) {
+  const invalid = () =>
+    new Error(
+      "공개 GitHub 저장소 주소를 입력하세요. 예: https://github.com/redsunjin/track",
+    );
+  let url;
+  const value = input.trim();
+  try {
+    url = new URL(
+      /^https?:\/\//i.test(value)
+        ? value
+        : "https://" +
+            (/^(www\.)?github\.com\//i.test(value)
+              ? value
+              : "github.com/" + value),
+    );
+  } catch {
+    throw invalid();
+  }
+  if (
+    !["github.com", "www.github.com"].includes(url.hostname) ||
+    url.username ||
+    url.password ||
+    url.port
+  )
+    throw invalid();
+  const match = url.pathname.match(/^\/([a-zA-Z0-9-]+)\/([a-zA-Z0-9_.-]+)\/?$/);
+  if (!match) throw invalid();
+  const repo = match[2].replace(/\.git$/i, "");
+  if (!repo || /^\.+$/.test(repo)) throw invalid();
+  return match[1] + "/" + repo;
+}
+
+function githubGraph(repo, ref, tip, commits, branches, tags, limited) {
+  const sha = /^[0-9a-f]{40}$/;
+  const records = new Map();
+  const tagged = new Map(tags.map((t) => [t.commit.sha, t.name]));
+  for (const row of commits) {
+    if (
+      !sha.test(row.sha) ||
+      !Array.isArray(row.parents) ||
+      row.parents.some((p) => !sha.test(p.sha))
+    )
+      throw Error("커밋 ID를 확인할 수 없습니다.");
+    records.set(row.sha, {
+      id: row.sha,
+      parents: row.parents.map((p) => p.sha),
+      subject: row.commit.message.split(/\r?\n/, 1)[0].slice(0, 180),
+      tag: tagged.get(row.sha),
+      files: null,
+    });
+  }
+  if (!records.has(tip))
+    throw Error("기본 브랜치가 변경되었습니다. 다시 시도하세요.");
+  // GitHub returns commits in date order. Sort by parentage before drawing,
+  // and never promote a second parent when the first is outside the window.
+  const ordered = [],
+    seen = new Set(),
+    pending = new Set();
+  function visit(node) {
+    if (seen.has(node.id)) return;
+    if (pending.has(node.id)) throw Error("커밋 이력이 올바르지 않습니다.");
+    pending.add(node.id);
+    for (const parent of node.parents)
+      if (records.has(parent)) visit(records.get(parent));
+    pending.delete(node.id);
+    seen.add(node.id);
+    ordered.push(node);
+  }
+  for (const n of records.values()) visit(n);
+  let root = records.get(tip);
+  while (records.has(root.parents[0])) root = records.get(root.parents[0]);
+  const included = new Set([root.id]);
+  const nodes = [];
+  for (const n of ordered) {
+    if (n.id !== root.id && !included.has(n.parents[0])) continue;
+    included.add(n.id);
+    const parents = n.parents.filter((p) => included.has(p));
+    if (parents.length < n.parents.length) limited = true;
+    nodes.push({ ...n, parents });
+  }
+  const connected = branches.filter((b) => included.has(b.id));
+  return {
+    repo,
+    ref,
+    tip,
+    source: "github",
+    limited: limited || connected.length < branches.length,
+    branches: connected,
+    nodes,
+  };
+}
+
+async function loadGithubCourse(input, signal, status, request = fetch) {
+  const repo = githubRepo(input);
+  const base = "https://api.github.com/repos/" + repo;
+  async function get(path) {
+    const res = await request(base + path, {
+      signal,
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+    });
+    if (res.status === 404)
+      throw Error("저장소를 찾을 수 없습니다. 주소와 공개 여부를 확인하세요.");
+    if (res.status === 409) throw Error("커밋이 없는 저장소입니다.");
+    if (res.status === 403 || res.status === 429)
+      throw Error("GitHub 요청이 제한됐습니다. 잠시 후 다시 시도하세요.");
+    if (!res.ok)
+      throw Error("GitHub 응답 오류 (" + res.status + "). 다시 시도하세요.");
+    return res.json();
+  }
+  status("저장소 확인 중…");
+  const metadata = await get("");
+  const ref = metadata.default_branch;
+  if (!ref || metadata.private) throw Error("공개 저장소만 지원합니다.");
+  const branches = [],
+    commits = new Map();
+  let limited = false;
+  async function pageOf(id, page) {
+    const pageRows = await get(
+      "/commits?per_page=100&sha=" + encodeURIComponent(id) + "&page=" + page,
+    );
+    if (!Array.isArray(pageRows) || (!pageRows.length && page === 1))
+      throw Error("주행할 커밋이 없습니다.");
+    for (const row of pageRows) commits.set(row.sha, row);
+    return pageRows;
+  }
+  status(ref + " 커밋을 읽는 중…");
+  let rows = await pageOf(ref, 1);
+  const tip = rows[0].sha;
+  for (let page = 2; rows.length === 100 && page <= 3; page++) {
+    status(commits.size + "개 커밋 확인 · 이전 이력 로딩 중…");
+    rows = await pageOf(tip, page);
+  }
+  status("브랜치와 마일스톤 확인 중…");
+  // Additional metadata should not prevent driving the default branch.
+  let tags = [];
+  try {
+    const heads = await get("/branches?per_page=100");
+    if (heads.length === 100) limited = true;
+    for (const b of heads)
+      if (b.name !== ref) branches.push({ name: b.name, id: b.commit.sha });
+    const extra = [...new Set(branches.map((b) => b.id))].filter(
+      (id) => !commits.has(id),
+    );
+    for (const id of extra.slice(0, 3)) {
+      status("브랜치 출구 연결 중…");
+      await pageOf(id, 1);
+    }
+    tags = await get("/tags?per_page=100");
+    if (tags.length === 100) limited = true;
+  } catch (error) {
+    if (signal.aborted) throw error;
+    limited = true;
+  }
+  return githubGraph(
+    metadata.full_name || repo,
+    ref,
+    tip,
+    [...commits.values()],
+    branches,
+    tags,
+    limited,
+  );
+}
+</script>
+<script>// Each checkpoint is connected to the next via an actual parent edge.
+function circuits(course) {
+  const map = new Map(course.nodes.map((n) => [n.id, n]));
+  const routes = [];
+  for (const ref of [
+    { name: course.ref, id: course.tip },
+    ...(course.branches || []),
+  ]) {
+    const nodes = [];
+    let node = map.get(ref.id);
+    while (node && nodes.length < 6) {
+      nodes.unshift(node);
+      node = map.get(node.parents[0]);
+    }
+    if (nodes.length > 1) routes.push({ name: ref.name, nodes });
+  }
+  return routes;
+}
+// Each step is one turn. Timing and motion come from the same ledger.
+function simulate(count, stops, fault) {
+  const steps = [],
+    cost = { work: 0, test: 0, repair: 0, redo: 0 };
+  let fixed = false;
+  function add(type, n, a, b, label) {
+    cost[type] += n;
+    for (let t = 1; t <= n; t++)
+      steps.push({ at: a + ((b - a) * t) / n, type, label });
+  }
+  for (let i = 1; i <= count; i++) {
+    add("work", 2, i - 1, i, i + "번 작업");
+    if (i !== count && !stops.includes(i)) continue;
+    add(
+      "test",
+      i === count ? 2 : 1,
+      i,
+      i,
+      i === count ? "최종 검사" : i + "번 검사",
+    );
+    if (!fixed && fault > 0 && fault <= i) {
+      fixed = true;
+      add(
+        "repair",
+        2,
+        i,
+        fault,
+        fault === i ? "결함 수정" : fault + "번 복귀 · 수정",
+      );
+      for (let j = fault + 1; j <= i; j++)
+        add("redo", 2, j - 1, j, j + "번 재작업");
+    }
+  }
+  return { cost, steps, total: steps.length };
+}
+</script><script>const $ = (id) => document.getElementById(id);
+const canvas = document.querySelector("canvas"),
+  ctx = canvas.getContext("2d");
+const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+const d =
+  "M430 407 H179 Q82 407 82 310 V178 Q82 80 180 80 H260 C340 80 324 161 407 161 H492 C580 161 566 74 655 74 H696 Q784 74 784 164 V244 Q784 310 712 310 H666 C587 310 628 407 533 407 Z";
+path.setAttribute("d", d);
+const length = path.getTotalLength();
+const road = new Path2D(d);
+const turf = document.createElement("canvas");
+turf.width = 1720;
+turf.height = 980;
+const g = turf.getContext("2d");
+g.scale(2, 2);
+ctx.scale(2, 2);
+function point(t, offset = 0) {
+  const pos = (((t % 1) + 1) % 1) * length;
+  const p = path.getPointAtLength(pos),
+    q = path.getPointAtLength((pos + 1) % length);
+  const angle = Math.atan2(q.y - p.y, q.x - p.x);
+  return {
+    x: p.x - Math.sin(angle) * offset,
+    y: p.y + Math.cos(angle) * offset,
+    angle,
+  };
+}
+function box(c, color, x, y, w, h) {
+  c.fillStyle = color;
+  c.fillRect(x, y, w, h);
+}
+function circuit() {
+  box(g, "#184738", 0, 0, 860, 490);
+  for (let i = -500; i < 900; i += 52) {
+    g.save();
+    g.transform(1, 0, 0.6, 1, i, 0);
+    box(g, "#1c4d3c", 0, 0, 26, 490);
+    g.restore();
+  }
+  let seed = 173;
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 1500; i++) {
+    const x = rand() * 860,
+      y = rand() * 490;
+    if (x > 300 && x < 520 && y > 205 && y < 330) continue;
+    if (x > 130 && x < 740 && y > 110 && y < 385 && rand() > 0.12) continue;
+    const r = 4 + rand() * 8;
+    for (const [v, color] of [
+      [1, "#0b322a"],
+      [0, "#12523d"],
+      [-0.4, "#257051"],
+    ]) {
+      g.fillStyle = color;
+      g.beginPath();
+      g.arc(x + v * 2, y + v * 4, r * (v < 0 ? 0.72 : 1), 0, Math.PI * 2);
+      g.fill();
+    }
+  }
+  for (const [width, color, dash] of [
+    [107, "#102c27"],
+    [102, "#63746b"],
+    [98, "#24473f"],
+    [82, "#e3e5ce"],
+    [82, "#f25846", [16, 16]],
+    [70, "#202a2e"],
+    [64, "#354046"],
+    [60, "#303b41"],
+    [1.8, "#859192", [11, 12]],
+  ]) {
+    g.lineWidth = width;
+    g.strokeStyle = color;
+    g.setLineDash(dash || []);
+    g.stroke(road);
+  }
+  g.setLineDash([]);
+  for (let j = 0; j < 10; j++)
+    for (let k = 0; k < 3; k++)
+      box(
+        g,
+        (j + k) % 2 ? "#0e1718" : "#f5f3dc",
+        420 + k * 7,
+        372 + j * 7,
+        7,
+        7,
+      );
+  for (let i = 0; i < 16; i++) {
+    const p = point((i + 0.45) / 16);
+    g.save();
+    g.translate(p.x, p.y);
+    g.rotate(p.angle);
+    g.fillStyle = "#b8c2be";
+    g.fill(new Path2D("M-5 -5 L5 0 L-5 5 L-2 0Z"));
+    g.restore();
+  }
+  for (const [x, y, w] of [
+    [155, 132, 98],
+    [270, 324, 178],
+    [618, 159, 94],
+  ]) {
+    box(g, "#102826", x + 5, y + 6, w, 32);
+    box(g, "#657578", x, y, w, 32);
+    for (let n = 0; n < w - 4; n += 6)
+      for (let m = 0; m < 5; m++)
+        box(
+          g,
+          ["#273235", "#7e9394", "#d19050", "#aec3bd"][Math.floor(rand() * 4)],
+          x + 2 + n,
+          y + 2 + m * 6,
+          4,
+          4,
+        );
+  }
+  box(g, "#0b2e29", 303, 218, 222, 91);
+  g.font = "bold 13px monospace";
+  g.fillStyle = "#dbe9da";
+  g.fillText("START / FINISH", 475, 466);
+}
+circuit();
+function car(t, lane, color, back) {
+  const p = point(t, lane);
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.rotate(p.angle + (back ? Math.PI : 0));
+  box(ctx, "#0007", -19, -9, 42, 23);
+  for (const x of [-14, 8])
+    for (const y of [-11, 6]) box(ctx, "#081114", x, y, 8, 5);
+  box(ctx, color, -18, -8, 28, 16);
+  box(ctx, color, 9, -5, 10, 10);
+  box(ctx, "#0e2428", -8, -6, 14, 12);
+  box(ctx, "#69868b", 2, -5, 3, 10);
+  box(ctx, color, -20, -11, 4, 22);
+  box(ctx, color, 16, -10, 4, 20);
+  box(ctx, "white", 8, -1, 10, 2);
+  ctx.restore();
+}
+let tracks,
+  route,
+  stops,
+  bug,
+  plans,
+  turn,
+  phase,
+  loading = false;
+const names = ["a", "b"];
+const count = () => route.nodes.length;
+function draw() {
+  ctx.drawImage(turf, 0, 0, 860, 490);
+  for (let i = 1; i <= count(); i++) {
+    const p = point(i / count()),
+      selected = stops.includes(i);
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.angle);
+    if (selected || i === bug)
+      box(ctx, selected ? "#65f6bb55" : "#ff635566", -12, -34, 24, 68);
+    if (i !== count())
+      box(ctx, selected ? "#65f6bb" : "#ffffff70", -2, -34, 4, 68);
+    ctx.restore();
+  }
+  plans.forEach(({ steps, total }, n) => {
+    const k = Math.min(Math.floor(turn), total),
+      prev = steps[k - 1]?.at || 0,
+      s = steps[k];
+    const at = s ? prev + (s.at - prev) * (turn - k) : prev;
+    car(at / count(), n ? 16 : -16, n ? "#ffb457" : "#65f6bb", s?.at < prev);
+    $(names[n]).textContent =
+      phase === "ready"
+        ? n
+          ? "최종 검사만"
+          : stops.length
+            ? stops.slice().sort().join(", ") + "번 검사"
+            : "검사 지점 없음"
+        : s
+          ? s.label + " · " + k + "턴"
+          : "완주 · " + total + "턴";
+  });
+  $("time").textContent = Math.floor(turn) + " TURN";
+  $("state").textContent = phase.toUpperCase();
+}
+function controls() {
+  const locked = phase === "racing" || phase === "paused";
+  for (const e of document.querySelectorAll(".stop,.pin"))
+    e.disabled = locked || Number(e.dataset.id) === count();
+  for (const id of ["fault", "branch", "load"])
+    $(id).disabled = locked || loading;
+  $("start").disabled = loading;
+  $("start").textContent = {
+    ready: "▶ 경기 시작",
+    racing: "Ⅱ 일시 정지",
+    paused: "▶ 계속",
+    finish: "↻ 다시 경기",
+  }[phase];
+}
+function configure() {
+  phase = "ready";
+  turn = 0;
+  plans = [simulate(count(), stops, bug), simulate(count(), [], bug)];
+  $("pins").replaceChildren();
+  $("list").replaceChildren();
+  route.nodes.forEach((node, index) => {
+    const i = index + 1,
+      last = i === count(),
+      on = stops.includes(i);
+    const p = point(i / count(), -57);
+    for (const map of [true, false]) {
+      const btn = document.createElement("button");
+      btn.className = map ? "pin" + (bug === i ? " bad" : "") : "stop";
+      btn.dataset.id = i;
+      btn.title = node.id.slice(0, 7) + " · " + node.subject;
+      btn.setAttribute(
+        "aria-label",
+        i + "번 " + btn.title + (last ? " 최종 검사" : " 검사 선택"),
+      );
+      btn.setAttribute("aria-pressed", String(on));
+      if (map) {
+        btn.textContent = i;
+        btn.style.left = p.x / 8.6 + "%";
+        btn.style.top = Math.max(9,Math.min(91,p.y / 4.9)) + "%";
+      } else {
+        btn.innerHTML = "<b></b><span></span><em></em>";
+        btn.firstChild.textContent = i;
+        btn.children[1].textContent = btn.title;
+        btn.lastChild.textContent = last ? "최종" : on ? "검사" : "＋";
+      }
+      btn.onclick = () => {
+        stops = on ? stops.filter((j) => j !== i) : [...stops, i];
+        configure();
+      };
+      $(map ? "pins" : "list").append(btn);
+    }
+  });
+  $("report").textContent = bug
+    ? "빨간 ! 표시가 있는 " +
+      bug +
+      "번에서 결함이 생깁니다. 늦게 발견할수록 더 멀리 돌아갑니다."
+    : "이번에는 결함이 없습니다. 중간 검사가 얼마나 걸리는지 비교하세요.";
+  controls();
+  draw();
+}
+function loadRoute() {
+  route = tracks[$("branch").selectedIndex];
+  bug = Math.min(2, count() - 1);
+  stops = [bug];
+  $("fault").replaceChildren(
+    new Option("결함 없음", 0),
+    ...route.nodes
+      .slice(0, -1)
+      .map((_, i) => new Option(i + 1 + "번 작업", i + 1)),
+  );
+  $("fault").value = bug;
+  configure();
+}
+function install(course) {
+  const options = circuits(course);
+  if (!options.length) throw Error("연결된 커밋이 두 개 이상 필요합니다.");
+  tracks = options;
+  $("repo").textContent = course.repo || "track";
+  $("branch").replaceChildren(...tracks.map((r, i) => new Option(r.name, i)));
+  loadRoute();
+}
+function finish() {
+  phase = "finish";
+  controls();
+  const diff = plans[1].total - plans[0].total;
+  const title =
+    diff > 0
+      ? "A 승리 · " + diff + "턴 단축"
+      : diff < 0
+        ? "B 승리 · " + -diff + "턴 차이"
+        : "동점 · 두 차의 비용이 같습니다";
+  const report = $("report");
+  report.innerHTML =
+    "<strong></strong><table><tr><th>전략</th><th>작업</th><th>검사</th><th>수정</th><th>재작업</th><th>합계</th></tr></table>";
+  report.firstChild.textContent = title;
+  plans.forEach(({ cost, total }, i) => {
+    const row = report.querySelector("table").insertRow();
+    for (const v of [
+      i ? "B" : "A",
+      cost.work,
+      cost.test,
+      cost.repair,
+      cost.redo,
+      total,
+    ])
+      row.insertCell().textContent = v;
+  });
+  report.append(
+    "A가 검사에 " +
+      stops.length +
+      "턴을 더 쓰고 재작업을 " +
+      (plans[1].cost.redo - plans[0].cost.redo) +
+      "턴 줄였습니다. " +
+      (bug
+        ? "결함 없음을 선택해 다시 비교해 보세요."
+        : "검사 지점을 줄여 보세요."),
+  );
+}
+function advance(ms) {
+  if (phase !== "racing") return;
+  const end = Math.max(...plans.map((p) => p.total));
+  turn = Math.min(end, turn + ms / 660);
+  if (turn >= end) finish();
+  draw();
+}
+$("start").onclick = () => {
+  if (phase === "finish") configure();
+  phase = phase === "racing" ? "paused" : "racing";
+  controls();
+  $("report").textContent =
+    "차가 멈추면 검사 중입니다. 결함을 늦게 발견한 차는 뒤로 돌아가 작업을 다시 합니다.";
+  if (innerWidth < 940) $("map").scrollIntoView({ block: "start" });
+  draw();
+};
+$("reset").onclick = configure;
+$("branch").onchange = loadRoute;
+$("fault").onchange = () => {
+  bug = Number($("fault").value);
+  configure();
+};
+document.querySelector("form").onsubmit = async (e) => {
+  e.preventDefault();
+  if (loading || $("load").disabled) return;
+  loading = true;
+  controls();
+  const controller = new AbortController(),
+    timer = setTimeout(() => controller.abort(), 35000);
+  try {
+    const c = await loadGithubCourse(
+      document.querySelector("input").value,
+      controller.signal,
+      (t) => ($("notice").textContent = t),
+    );
+    install(c);
+    $("notice").textContent = c.limited ? "일부 이력만 불러왔습니다." : "";
+  } catch (err) {
+    $("notice").textContent = err.message;
+  } finally {
+    clearTimeout(timer);
+    loading = false;
+    controls();
+  }
+};
+install(window.trackCourse);
+window.advanceTime = advance;
+window.render_game_to_text = () =>
+  JSON.stringify({
+    phase,
+    turn,
+    bug,
+    stops,
+    commits: route.nodes.map((n) => n.id),
+    cars: names.map((id) => $(id).textContent),
+    totals: phase === "finish" ? plans.map((p) => p.total) : null,
+  });
+let prev = performance.now();
+function frame(now) {
+  advance(Math.min(now - prev, 100));
+  prev = now;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script></html>

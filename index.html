@@ -864,42 +864,6 @@ dialog td button {
     padding: 6px;
   }
 }
-
-.strategyPath {
-  padding: 12px 12px 12px 38px;
-  background: #0c1224;
-  color: var(--mint);
-  font: 13px/1.65 monospace;
-  overflow-wrap: anywhere;
-}
-#detailBody > button {
-  margin: 6px 6px 6px 0;
-  padding: 10px 14px;
-}
-#detailBody > button:first-of-type {
-  background: var(--mint);
-  color: #07162a;
-}
-.lapTable {
-  margin-bottom: 14px;
-  font-variant-numeric: tabular-nums;
-}
-.lapTable tr:nth-child(6) {
-  color: var(--mint);
-  font-weight: bold;
-  background: #102e38;
-}
-.lapTable td:not(:first-child) {
-  text-align: right;
-}
-@media (max-width: 600px) {
-  .modes {
-    flex-wrap: wrap;
-  }
-  #source {
-    flex-basis: 100%;
-  }
-}
 </style>
   <main>
     <header>
@@ -924,7 +888,6 @@ dialog td button {
     </header>
     <div class="modes">
       <button id="history">실제 Git 코스</button
-      ><button id="strategy">전략 주행</button
       ><button id="practice">분기 연습</button><span id="source"></span>
     </div>
     <div id="githubBox">
@@ -1569,12 +1532,6 @@ function paint(s, lane, slow) {
     ctx.fillStyle = c;
     ctx.fillText(["좌", "중", "우"][lane + 1], gx, y - h - 5);
     ctx.textAlign = "left";
-  }
-  if (Number.isFinite(s.ghost)) {
-    ctx.save();
-    ctx.globalAlpha = 0.38;
-    car(240 + s.ghost * 108, 222, false);
-    ctx.restore();
   }
   car(x, 233, s.brake > 0);
 }
@@ -2578,166 +2535,6 @@ function courseKey(course, branch) {
     : "track:time:" + branch.id;
 }
 </script>
-  <script>// Both laps use an immutable sequence of real parent edges. The selected
-// branch's latest multi-commit side road makes a short teaching circuit.
-function strategyPath(byId, road) {
-  const main = new Set(road);
-  for (const id of [...road].reverse()) {
-    const merge = byId.get(id);
-    for (const parent of merge.parents.slice(1)) {
-      const path = [id];
-      let cursor = parent;
-      while (cursor && !main.has(cursor) && path.length < 6) {
-        path.unshift(cursor);
-        cursor = byId.get(cursor).parents[0];
-      }
-      if (path.length >= 3) return path;
-    }
-  }
-  return road.slice(-5);
-}
-
-// These are invented teaching costs. No commit is classified as defective.
-function strategyCost(gates, defect, early) {
-  const work = gates * 2;
-  const checks = early ? 3 : 2;
-  const redo = defect && !early ? (gates - 1) * 2 : 0;
-  const repair = defect ? 2 : 0;
-  return { work, checks, repair, redo, total: work + checks + repair + redo };
-}
-
-function strategyDialog(session, byId, run, choose, exit) {
-  const { path, results, stage, defect } = session;
-  const body = details(
-    stage === "plan"
-      ? "전략 주행 · 두 바퀴 실험"
-      : stage === "choice"
-        ? "피트 진입 기회"
-        : results.length === 1
-          ? "1차 완주 · 전략 교대"
-          : "전략 비교 · 결승선",
-  );
-  const add = (tag, text) => append(body, tag, text);
-  function button(text, action) {
-    const btn = add("button", text);
-    btn.onclick = () => {
-      $("details").close();
-      action();
-    };
-    return btn;
-  }
-  add("small", session.branch + "　/　" + path.length + " GATES");
-  if (path.length < 2) {
-    add(
-      "p",
-      "비교하려면 연결된 커밋이 2개 이상 필요합니다. 다른 브랜치나 저장소를 선택하세요.",
-    );
-    button("코스 선택", exit);
-    return;
-  }
-  if (stage === "plan") {
-    add(
-      "p",
-      "내 저장소로 달리려면 창을 닫고 GitHub 주소를 입력하세요. 같은 코스를 두 번 달려, 마지막에만 검사할 때와 비용을 비교하세요.",
-    );
-    const list = add("ol", "");
-    list.className = "strategyPath";
-    for (const id of path)
-      append(list, "li", id.slice(0, 7) + " · " + byId.get(id).subject);
-    add(
-      "p",
-      "← → 차선 이동 · 노란 게이트 직전 ↓ 제동. 첫 게이트 뒤에 선택 창이 열립니다. 운전 벌점은 개발 비용에 영향을 주지 않습니다.",
-    );
-    add("strong", "가상 조건을 골라 출발하세요");
-    add(
-      "p",
-      "두 바퀴 모두 같은 조건입니다. 실제 결함이나 개발 시간을 추정하지 않습니다.",
-    );
-    button("첫 작업에 결함 있음", () => run(true));
-    button("결함 없음", () => run(false));
-    return;
-  }
-  add(
-    "p",
-    defect
-      ? "가정 · 첫 작업에 결함이 있습니다. 수정에 2턴이 듭니다."
-      : "가정 · 이번 작업에는 결함이 없습니다.",
-  );
-  if (stage === "choice") {
-    add(
-      "strong",
-      "중간 검사 1턴 vs. 나중에 다시 할 작업 " +
-        (defect ? (path.length - 1) * 2 : 0) +
-        "턴",
-    );
-    add(
-      "p",
-      "결함을 늦게 찾으면 뒤에 진행한 작업을 게이트당 2턴씩 다시 합니다. 마지막 통합 검사는 두 전략 모두 2턴입니다.",
-    );
-    button("피트에서 검사", () => choose(true));
-    button("계속 주행", () => choose(false));
-    return;
-  }
-  const table = add("table", "");
-  table.className = "lapTable";
-  const row = (...values) => {
-    const tr = table.insertRow();
-    values.forEach((v) => append(tr, "td", String(v)));
-  };
-  row(
-    "비용 (턴)",
-    ...results.map(
-      (r, i) => i + 1 + "차 · " + (r.early ? "중간 검사" : "마지막만"),
-    ),
-  );
-  for (const [label, key] of [
-    ["구현", "work"],
-    ["검사", "checks"],
-    ["수정", "repair"],
-    ["재작업", "redo"],
-    ["합계", "total"],
-  ])
-    row(label, ...results.map((r) => r[key]));
-  row("운전 (벌점 포함)", ...results.map((r) => r.seconds + "초"));
-  row("게이트 통과", ...results.map((r) => r.hits + "/" + path.length));
-  if (results.length === 1) {
-    add(
-      "p",
-      "다음 바퀴에서는 같은 커밋과 차선을 달립니다. 반투명 차량은 1차 주행 라인입니다. 첫 게이트 뒤에 반대 전략이 자동 적용됩니다.",
-    );
-    button(
-      results[0].early ? "2차 출발 · 마지막만 검사" : "2차 출발 · 중간 검사",
-      () => run(defect),
-    );
-  } else {
-    const [a, b] = results;
-    const winner = a.total < b.total ? a : b;
-    add(
-      "strong",
-      (winner.early ? "중간 검사로 " : "마지막에만 검사해 ") +
-        Math.abs(a.total - b.total) +
-        "턴 절약",
-    );
-    add(
-      "p",
-      defect
-        ? "중간 검사에 1턴을 써서 후속 작업을 다시 하는 비용 " +
-            (path.length - 1) * 2 +
-            "턴을 줄였습니다."
-        : "이번에는 다시 할 작업이 없어 중간 검사 비용만큼 차이가 났습니다.",
-    );
-    button(defect ? "결함 없이 다시 비교" : "결함을 넣어 다시 비교", () => {
-      results.length = 0;
-      run(!defect);
-    });
-    button("실제 Git 코스로", exit);
-  }
-  add(
-    "p",
-    "가상 비용 · 구현은 게이트당 2턴, 최종 검사 2턴, 중간 검사 1턴입니다. 운전 시간은 별도입니다.",
-  );
-}
-</script>
   <script>// All course metadata comes from a local snapshot. Never evaluate commit text.
 function makeHistoryRide(course, index = 0) {
   const map = prepareMap(course);
@@ -2772,70 +2569,7 @@ function makeHistoryRide(course, index = 0) {
     if (r.phase === "gate") items[current().index] = '<i class="now"></i>';
     $("strip").innerHTML = items.join("");
   }
-  let r, session;
-  // Match by distance so braking or the decision dialog cannot desync lanes.
-  let trace = [];
-  function sampleLine() {
-    const slot =
-      (r.passed || 0) * 100 + Math.min(99, Math.floor(r.progress * 100));
-    if (!session.results.length) trace[slot] = r.x;
-    else r.ghost = trace[slot];
-  }
-  function strategy() {
-    session = {
-      branch: branch.name,
-      path: strategyPath(byId, road),
-      stage: "plan",
-      results: [],
-    };
-    start();
-    showStrategy();
-  }
-  function showStrategy() {
-    strategyDialog(
-      session,
-      byId,
-      (defect) => {
-        if (!session.results.length) trace = [];
-        session.defect = defect;
-        session.stage = "race";
-        session.early = session.results.length
-          ? !session.results[0].early
-          : null;
-        start();
-        r.countdown = 3;
-        aim(session.path[0]);
-        window.arcade?.cue("tick");
-      },
-      (early) => {
-        session.early = early;
-        session.stage = "race";
-        aim(session.path[1]);
-      },
-      () => selectRide(true),
-    );
-  }
-  function strategyGate() {
-    const { path, results } = session;
-    if (r.passed === 1 && session.early === null) {
-      session.stage = "choice";
-      r.phase = "choice";
-    } else if (r.passed < path.length) {
-      return aim(path[r.passed]);
-    } else {
-      window.arcade?.cue("finish");
-      r.phase = "finish";
-      session.stage = "result";
-      results.push({
-        early: session.early,
-        ...strategyCost(path.length, session.defect, session.early),
-        hits: r.hits,
-        seconds: (r.time + r.penalty).toFixed(2),
-      });
-    }
-    panel();
-    showStrategy();
-  }
+  let r;
   const current = () => byId.get(r.id);
   const choices = () => [r.choices[0], r.choices[1 + r.page]];
   function start() {
@@ -2859,11 +2593,6 @@ function makeHistoryRide(course, index = 0) {
       flash: "",
       ttl: 0,
     };
-    if (session) {
-      r.id = session.path[0];
-      r.detour = true;
-      r.strategy = session;
-    }
     panel();
   }
   function aim(id) {
@@ -2923,7 +2652,6 @@ function makeHistoryRide(course, index = 0) {
     panel();
   }
   function next(countdown = false) {
-    if (session && session.stage !== "race") return showStrategy();
     if (r.phase === "start" || r.phase === "finish") {
       start();
       aim(root);
@@ -2984,7 +2712,6 @@ function makeHistoryRide(course, index = 0) {
       }
       return;
     }
-    if (session) sampleLine();
     r.time += dt;
     r.ttl -= dt;
     const speed = r.brake ? 0.55 : 1;
@@ -3000,7 +2727,6 @@ function makeHistoryRide(course, index = 0) {
     r.ttl = 0.55;
     r.trail.push(r.id);
     r.passed = (r.passed || 0) + 1;
-    if (session) return strategyGate();
     proceed();
   }
   function graph() {
@@ -3167,57 +2893,6 @@ function makeHistoryRide(course, index = 0) {
             : r.paused
               ? "계속"
               : "정지";
-    if (session) {
-      const { stage, results, path, early } = session;
-      const active = stage === "race";
-      $("jump").hidden = true;
-      $("mode").textContent =
-        "전략 " +
-        (active || stage === "choice"
-          ? results.length + 1
-          : Math.max(1, results.length)) +
-        "차 · " +
-        Math.min(
-          path.length,
-          (r.passed || 0) + (done || stage === "choice" ? 0 : 1),
-        ) +
-        "/" +
-        path.length;
-      $("step").textContent =
-        early == null
-          ? "첫 게이트 뒤에 검사 시점 선택"
-          : early
-            ? "피트 · 중간 검사 +1턴"
-            : "마지막에만 검사";
-      if (active) {
-        const spent =
-          (r.passed || 0) * 2 +
-          (early && r.passed ? (session.defect ? 3 : 1) : 0);
-        $("parts").innerHTML =
-          "<span>사용 " +
-          spent +
-          "턴</span><span>" +
-          (results.length ? "1차 " + results[0].total + "턴" : "가상 비용") +
-          "</span>";
-        $("hint").textContent =
-          (results.length ? "1차 기록 " + results[0].total + "턴 · " : "") +
-          (session.defect ? "결함 있음" : "결함 없음") +
-          " · " +
-          hint;
-      } else {
-        $("title").textContent =
-          stage === "plan"
-            ? "전략 주행 준비"
-            : stage === "choice"
-              ? "피트에서 검사할까요?"
-              : "전략 주행 완료";
-        $("hint").textContent =
-          "같은 구간에서 두 전략의 가상 비용을 비교합니다.";
-        $("next").textContent =
-          stage === "result" ? "결과 보기 ↵" : "전략 선택 ↵";
-        for (const id of controls) $(id).hidden = true;
-      }
-    }
     $("sign").hidden = fork;
     const mark =
       n.tag ||
@@ -3234,7 +2909,7 @@ function makeHistoryRide(course, index = 0) {
                 : "커밋");
     $("badge").textContent = mark + " · " + short(n.id);
     $("message").textContent = n.subject || "(제목 없음)";
-    drawMap(map, session?.path || road, r);
+    drawMap(map, road, r);
     graph();
     strip();
     paintRide();
@@ -3268,8 +2943,6 @@ function makeHistoryRide(course, index = 0) {
               : "↓ 지금 제동"
             : ["← 왼쪽", "가운데", "오른쪽 →"][r.target + 1];
     } else cue = home ? short(root) + " → " + short(branch.id) : "FINISH";
-    if (session && !gate)
-      cue = home ? "STRATEGY" : r.phase === "choice" ? "PIT" : "FINISH";
     $("banner").textContent = cue;
     $("timer").textContent = home
       ? "GIT HISTORY"
@@ -3280,7 +2953,6 @@ function makeHistoryRide(course, index = 0) {
       {
         phase: fork ? "fork" : gate ? (r.merge ? "gitMerge" : "race") : "idle",
         x: r.x,
-        ghost: gate ? r.ghost : undefined,
         brake: r.brake,
         progress: r.progress,
         gateProgress: r.progress,
@@ -3302,11 +2974,7 @@ function makeHistoryRide(course, index = 0) {
     active: false,
     ref: branch.name,
     jump,
-    reset(mode = Boolean(session)) {
-      if (mode) return strategy();
-      session = null;
-      start();
-    },
+    reset: start,
     next,
     act,
     text: () =>
@@ -3328,17 +2996,13 @@ function makeHistoryRide(course, index = 0) {
   };
 }
 window.historyRide = makeHistoryRide(window.trackCourse);
-function selectRide(history, strategy = false) {
+function selectRide(history) {
   window.historyRide.active = history;
   $("githubBox").hidden = !history;
   $("strip").hidden = !history;
   $("atlas").hidden = $("routes").hidden = !history;
   if (!history) $("sign").hidden = true;
-  $("history").setAttribute("aria-pressed", String(history && !strategy));
-  $("importButton").textContent = strategy
-    ? "전략 코스 생성"
-    : "코스 생성 · 출발";
-  $("strategy").setAttribute("aria-pressed", String(strategy));
+  $("history").setAttribute("aria-pressed", String(history));
   $("practice").setAttribute("aria-pressed", String(!history));
   $("source").textContent = history
     ? (window.trackCourse.repo || "track") + " / " + window.historyRide.ref
@@ -3351,14 +3015,13 @@ function selectRide(history, strategy = false) {
   $("keys").textContent = history
     ? "← → 차선 이동 · ↓ 제동 · Enter 출발 / 정지"
     : "자동 가속 · ← → 한 칸씩 이동 · ↓ 제동 · F 전체 화면";
-  if (history) window.historyRide.reset(strategy);
+  if (history) window.historyRide.reset();
   else {
     $("terminal").textContent = "TERMINAL";
     reset();
   }
 }
 $("history").onclick = () => selectRide(true);
-$("strategy").onclick = () => selectRide(true, true);
 $("practice").onclick = () => selectRide(false);
 selectRide(true);
 </script>
@@ -3370,7 +3033,7 @@ picker.onchange = () => {
     window.trackCourse,
     picker.selectedIndex,
   );
-  selectRide(true, $("strategy").getAttribute("aria-pressed") === "true");
+  selectRide(true);
 };
 function details(title) {
   const body = $("detailBody");
@@ -3604,16 +3267,14 @@ async function loadGithubCourse(input, signal, status, request = fetch) {
   <script>const offlineCourse = window.trackCourse;
 let loading;
 function installCourse(course) {
-  const strategy = $("strategy").getAttribute("aria-pressed") === "true";
   const ride = makeHistoryRide(course);
   const next = prepareMap(course).stats;
   window.trackCourse = course;
   window.historyRide = ride;
   catalog = next;
   picker.replaceChildren(...catalog.map((b, i) => new Option(b.name, i)));
-  selectRide(true, strategy);
+  selectRide(true);
   $("offline").hidden = course === offlineCourse;
-  return strategy;
 }
 function report(text, error = false) {
   $("loadStatus").textContent = text;
@@ -3639,7 +3300,7 @@ $("githubForm").onsubmit = async (event) => {
   $("importButton").disabled = true;
   $("repoUrl").readOnly = true;
   $("routes").inert = true;
-  $("strategy").disabled = $("practice").disabled = true;
+  $("practice").disabled = true;
   $("offline").disabled = true;
   $("repoUrl").blur();
   try {
@@ -3649,7 +3310,7 @@ $("githubForm").onsubmit = async (event) => {
       report,
     );
     if (controller.signal.aborted) throw Error();
-    const strategy = installCourse(course);
+    installCourse(course);
     $("repoUrl").value = "https://github.com/" + course.repo;
     report(
       (course.limited ? "일부 이력 · " : "") +
@@ -3658,7 +3319,7 @@ $("githubForm").onsubmit = async (event) => {
         catalog.length +
         "개 브랜치 · 병합 지점에서 ↓ 제동",
     );
-    if (!strategy) window.historyRide.launch();
+    window.historyRide.launch();
     if (innerWidth < 700)
       document.querySelector(".view").scrollIntoView({ block: "start" });
   } catch (e) {
@@ -3679,7 +3340,7 @@ $("githubForm").onsubmit = async (event) => {
     $("importButton").disabled = false;
     $("repoUrl").readOnly = false;
     $("routes").inert = false;
-    $("strategy").disabled = $("practice").disabled = false;
+    $("practice").disabled = false;
     $("offline").disabled = false;
   }
 };
