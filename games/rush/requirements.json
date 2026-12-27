@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "frozen": true,
+  "userWords": "그럼 기존 track 레포에 Game-Anything 스킬을 활용해서 실제 깃그래프로 코스를 생성하고 탑뷰로 자유롭게 운전하고 드리프트할 수 있는 Track Rush MVP부터 만들어보자",
+  "requirements": [
+    {
+      "id": "R1",
+      "source": "user",
+      "text": "실제 깃그래프로 코스를 생성",
+      "quote": "실제 깃그래프로 코스를 생성",
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R2",
+      "source": "user",
+      "text": "탑뷰로 자유롭게 운전",
+      "quote": "탑뷰로 자유롭게 운전",
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R3",
+      "source": "user",
+      "text": "드리프트",
+      "quote": "드리프트",
+      "check": {
+        "kind": "play"
+      }
+    }
+  ]
+}
