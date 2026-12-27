@@ -1,4 +1,4 @@
-import { access, readdir } from "node:fs/promises";
+import { lstat, readdir } from "node:fs/promises";
 import path from "node:path";
 
 import { createPalette, padVisible, type RenderOptions } from "./ansi.js";
@@ -27,11 +27,23 @@ const STATE_CANDIDATES = [
 
 interface PitwallScanOptions {
   now?: Date;
+  // Partial results are opt-in. Callers without a diagnostic channel must not
+  // mistake an unreadable workspace for a successful empty scan.
+  onScanError?: (message: string) => void;
+}
+
+function reportScanFailure(repoPath: string, options?: PitwallScanOptions): void {
+  // Parser messages can include raw state contents.
+  const message = `Pitwall scan incomplete: invalid or unreadable Track state in ${sanitizeInlineText(repoPath, ".")}`;
+  if (!options?.onScanError) {
+    throw new Error(message);
+  }
+  options.onScanError(message);
 }
 
 export async function scanPitwall(root: string, options?: PitwallScanOptions): Promise<PitwallEntry[]> {
   const entries: PitwallEntry[] = [];
-  const repoPaths = await discoverTrackRepos(root);
+  const repoPaths = await discoverTrackRepos(root, options);
   const now = options?.now ?? new Date();
 
   for (const repoPath of repoPaths) {
@@ -44,7 +56,7 @@ export async function scanPitwall(root: string, options?: PitwallScanOptions): P
         summary,
       });
     } catch {
-      continue;
+      reportScanFailure(repoPath, options);
     }
   }
 
@@ -114,14 +126,20 @@ export function renderPitwall(root: string, entries: PitwallEntry[], options?: R
   return lines.join("\n");
 }
 
+export function pitwallQueue(entries: PitwallEntry[]): PitwallEntry[] {
+  return entries
+    .filter((entry) =>
+      entry.summary.blockedReason || entry.summary.health !== "green" || resolveMetrics(entry).staleState === "stale"
+    )
+    .sort(comparePitwallEntries);
+}
+
 export function renderPitwallQueue(root: string, entries: PitwallEntry[], options?: RenderOptions): string {
+  return renderPitwallQueueRows(root, pitwallQueue(entries), options);
+}
+
+export function renderPitwallQueueRows(root: string, queued: PitwallEntry[], options?: RenderOptions): string {
   const palette = createPalette(options);
-  const queued = [...entries]
-    .filter((entry) => {
-      const metrics = resolveMetrics(entry);
-      return entry.summary.blockedReason || entry.summary.health !== "green" || metrics.staleState === "stale";
-    })
-    .sort((a, b) => comparePitwallEntries(a, b));
 
   const lines = [
     palette.header("Pitwall // Queue"),
@@ -179,7 +197,7 @@ export async function loadPitwallDetail(root: string, selector: string, options?
 }
 
 export async function loadPitwallOwnerLoad(root: string, options?: PitwallScanOptions): Promise<PitwallOwnerLoad[]> {
-  const repoPaths = await discoverTrackRepos(root);
+  const repoPaths = await discoverTrackRepos(root, options);
   const ownerMap = new Map<string, PitwallOwnerLoad>();
   const now = options?.now ?? new Date();
 
@@ -198,7 +216,7 @@ export async function loadPitwallOwnerLoad(root: string, options?: PitwallScanOp
         upsertOwner(ownerMap, task.owner ?? "unassigned", repoPath, task.title, task.status === "blocked", 1);
       }
     } catch {
-      continue;
+      reportScanFailure(repoPath, options);
     }
   }
 
@@ -336,10 +354,10 @@ export async function resolvePitwallRepo(root: string, selector: string): Promis
   throw new Error(`No Track project matched selector: ${selector}`);
 }
 
-async function discoverTrackRepos(root: string): Promise<string[]> {
+async function discoverTrackRepos(root: string, options?: PitwallScanOptions): Promise<string[]> {
   const results = new Set<string>();
 
-  if (await hasTrackState(root)) {
+  if (await hasTrackState(root, options)) {
     results.add(path.resolve(root));
   }
 
@@ -350,7 +368,7 @@ async function discoverTrackRepos(root: string): Promise<string[]> {
     }
 
     const repoPath = path.join(root, dirent.name);
-    if (await hasTrackState(repoPath)) {
+    if (await hasTrackState(repoPath, options)) {
       results.add(path.resolve(repoPath));
     }
   }
@@ -358,13 +376,17 @@ async function discoverTrackRepos(root: string): Promise<string[]> {
   return [...results];
 }
 
-async function hasTrackState(repoPath: string): Promise<boolean> {
+async function hasTrackState(repoPath: string, options?: PitwallScanOptions): Promise<boolean> {
   for (const candidate of STATE_CANDIDATES) {
     try {
-      await access(path.join(repoPath, candidate));
+      await lstat(path.join(repoPath, candidate));
       return true;
-    } catch {
-      continue;
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code !== "ENOENT" && code !== "ENOTDIR") {
+        reportScanFailure(repoPath, options);
+        return false;
+      }
     }
   }
 
