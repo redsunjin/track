@@ -99,3 +99,46 @@ test("an unreadable state path cannot give a healthy-only workspace a clear queu
   assert.match(result.stderr, /scan incomplete.*unreadable/);
   assert.doesNotMatch(result.stdout, /QUEUE CLEAR/);
 });
+
+test("circuit stacks equal progress, preserves flags and filters the queue", async (t) => {
+  const { project, run } = await workspace(t);
+  await project("active");
+  await project("late", "green", false, true);
+  await project("blocked", "red", true);
+  const board = run("--circuit");
+  assert.equal(board.status, 0, board.stderr);
+  assert.match(board.stdout, /PROJECTS 3 +QUEUE 2 +BLOCKED 1 +STALE 1/);
+  assert.equal(board.stdout.split("\n").filter(line => line.startsWith("│")).length, 3);
+  assert.match(board.stdout, /GREEN STALE/);
+  const queue = run("--queue", "--circuit");
+  assert.doesNotMatch(queue.stdout, /--detail active/);
+  assert.match(queue.stdout, /RED BLOCKED/);
+});
+
+test("offline circuit escapes untrusted labels, omits events and keeps scan errors visible", async (t) => {
+  const { project, run, root } = await workspace(t);
+  const file = await project("valid");
+  const state = JSON.parse(await readFile(file, "utf8"));
+  state.project.name = "</script><script>alert(1)</script>";
+  state.events.at(-1).summary = "private-event";
+  await writeFile(file, JSON.stringify(state));
+  await writeFile(await project("invalid"), "project: [private-parse-error");
+  const report = run("--html");
+  assert.equal(report.status, 1);
+  assert.match(report.stderr, /scan incomplete/);
+  assert.doesNotMatch(report.stdout, /<script>alert|private-event|private-parse-error/);
+  assert.ok(!report.stdout.includes(root));
+  const payload = report.stdout.match(/id="data" type="application\/json">(.+?)<\/script>/);
+  assert.ok(payload);
+  const data = JSON.parse(payload[1]);
+  assert.equal(data.incomplete, 1);
+  assert.equal(data.projects[0].name, state.project.name);
+  assert.equal(data.projects[0].percent, 38);
+});
+
+test("Pitwall rejects conflicting output modes", async (t) => {
+  const { run } = await workspace(t);
+  for (const args of [["--html","--json"], ["--circuit","--owners"], ["--circuit","--detail","other"]]) {
+    assert.equal(run(...args).status, 1);
+  }
+});

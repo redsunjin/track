@@ -59,6 +59,7 @@ import {
   renderPitwallQueueRows,
   scanPitwall,
 } from "./pitwall.js";
+import { renderCircuitHtml, renderPitwallCircuit } from "./pitwall-circuit.js";
 import { renderNext, renderStatus } from "./render.js";
 import { loadTrackRoadmap } from "./roadmap.js";
 import { loadTrackState } from "./state.js";
@@ -323,6 +324,11 @@ async function main(): Promise<void> {
     const detailSelector = readFlag(args, "--detail");
     const ownersMode = args.includes("--owners");
     const queueMode = args.includes("--queue");
+    const html = args.includes("--html");
+    const circuit = html || args.includes("--circuit");
+    if (circuit && (detailSelector || ownersMode || openClawMode || json || (html && watch))) {
+      throw new Error("Use pitwall --circuit [--watch] or --html for a snapshot. Both accept --queue.");
+    }
     if (openClawMode) {
       const filter = resolveOpenClawPitwallFilter(args);
       const loadResult = () =>
@@ -379,7 +385,13 @@ async function main(): Promise<void> {
         output = format(await loadPitwallOwnerLoad(pitwallRoot, options), renderPitwallOwners);
       } else {
         const entries = await scanPitwall(pitwallRoot, options);
-        output = queueMode ? format(pitwallQueue(entries), renderPitwallQueueRows) : format(entries, renderPitwall);
+        const rows = queueMode ? pitwallQueue(entries) : entries;
+        if (html) {
+          output = renderCircuitHtml(rows, warnings);
+        } else {
+          const render = circuit ? renderPitwallCircuit : queueMode ? renderPitwallQueueRows : renderPitwall;
+          output = format(rows, render);
+        }
       }
       if (warnings.length) {
         if (watch) return [...warnings, output].filter(Boolean).join("\n");

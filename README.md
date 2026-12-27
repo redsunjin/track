@@ -289,6 +289,17 @@ The terminal map now renders a wrapped retro course board with sector markers an
 - `npm run companion -- --color`
 - `npm run pitwall -- --root /path/to/workspace --color`
 
+### Pitwall circuit
+
+Compare projects by their own completion percentages. Each numbered car represents a Track project under the workspace root.
+
+```sh
+track pitwall --root /path/to/workspace --circuit --watch
+track pitwall --root /path/to/workspace --html > pitwall.html
+```
+
+Open the private HTML snapshot locally to filter by queue, blocker, freshness or owner, then pin projects and export their next actions. Regenerate it to refresh the data. See the [circuit guide](docs/worksheets/HW-040-pitwall-circuit.md).
+
 ## Non-goals for V1
 
 - generic project management replacement
